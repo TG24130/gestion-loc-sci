@@ -206,7 +206,7 @@ const PdfBuilder = (function () {
 
     doc.setFont('times', 'normal');
     doc.setFontSize(10.5);
-    const bailleurTxt = `${ctx.sciNom}, société civile immobilière au capital de ${ctx.sciCapital} euros, immatriculée au RCS de ${ctx.sciRcsVille} sous le numéro ${ctx.sciSiret} et dont le siège social est à ${(ctx.sciAdresse || '').replace(/\n/g, ', ')}, représentée par ${ctx.gerant}, gérant et régulièrement habilité à l'effet des présentes en vertu des statuts.`;
+    const bailleurTxt = Documents.bailleurAvenantTexte(ctx);
     y = addWrapped(doc, bailleurTxt, MARGIN, y, CONTENT_W, 14.5) + 12;
     y = addWrapped(doc, "Ci-après dénommé « le bailleur » d'une part", MARGIN, y, CONTENT_W, 14.5) + 16;
 

@@ -357,6 +357,14 @@ const Documents = (function () {
     `;
   }
 
+  // Désignation du bailleur dans l'avenant : la SCI, ou le propriétaire en nom
+  // propre pour les biens de l'espace St Simon Perso.
+  function bailleurAvenantTexte(ctx) {
+    const adresse = String(ctx.sciAdresse || '').replace(/\n/g, ', ');
+    if (ctx.bailleurPersonne) return `M. ${ctx.gerant}, demeurant ${adresse}.`;
+    return `${ctx.sciNom}, société civile immobilière au capital de ${ctx.sciCapital} euros, immatriculée au RCS de ${ctx.sciRcsVille} sous le numéro ${ctx.sciSiret} et dont le siège social est à ${adresse}, représentée par ${ctx.gerant}, gérant et régulièrement habilité à l'effet des présentes en vertu des statuts.`;
+  }
+
   function avenant(ctx) {
     const lignesHtml = (ctx.chargeLines || []).map((l) => {
       const montant = fmtEUR(l.montant) + ' €';
@@ -371,12 +379,7 @@ const Documents = (function () {
 
         <p class="doc-body"><strong>Entre les soussignés</strong></p>
 
-        <p class="doc-body">
-          ${escapeHTML(ctx.sciNom)}, société civile immobilière au capital de ${escapeHTML(ctx.sciCapital)} euros,
-          immatriculée au RCS de ${escapeHTML(ctx.sciRcsVille)} sous le numéro ${escapeHTML(ctx.sciSiret)} et dont le
-          siège social est à ${oneLine(ctx.sciAdresse)}, représentée par ${escapeHTML(ctx.gerant)}, gérant et
-          régulièrement habilité à l'effet des présentes en vertu des statuts.
-        </p>
+        <p class="doc-body">${escapeHTML(bailleurAvenantTexte(ctx))}</p>
         <p class="doc-body">Ci-après dénommé « le bailleur » d'une part</p>
 
         <p class="doc-body">
@@ -447,5 +450,5 @@ const Documents = (function () {
     }
   }
 
-  return { build, fmtEUR, todayFR, periodLabel, miseEnDemeureTexte, regularisationTexte, passageTeomTexte, appelLocataire };
+  return { build, fmtEUR, todayFR, periodLabel, miseEnDemeureTexte, regularisationTexte, passageTeomTexte, appelLocataire, bailleurAvenantTexte };
 })();

@@ -3,7 +3,84 @@
   // (localStorage était plafonné à ~5 Mo). Tout le reste du fichier s'exécute
   // après cette ligne, y compris l'abonnement aux évènements — d'où le rejeu
   // de l'état d'authentification plus bas.
-  const data = await Storage.load();
+  // `full` contient TOUTES les données (SCI et St Simon Perso) : c'est lui qui
+  // est enregistré et synchronisé. `data` n'est qu'une vue sur l'espace affiché :
+  // ses tableaux ne contiennent que les fiches de cet espace. Le reste du
+  // fichier lit et écrit `data` comme avant ; save() reporte la vue dans `full`.
+  // Une fiche sans champ `espace` appartient à la SCI (toutes les données
+  // existantes) ; les fiches perso portent espace: 'perso'.
+  const full = await Storage.load();
+  const data = {};
+  let espaceCourant = 'sci';
+  let refsVue = {};
+
+  // Tableaux séparés par espace. Les modèles d'état des lieux restent communs.
+  const TABLEAUX_PAR_ESPACE = [
+    'biens', 'locataires', 'documents', 'charges', 'baux', 'etatsDesLieux',
+    'documentsAdmin', 'documentsLocataires', 'credits', 'bailRedactions',
+    'facturesTravaux', 'bienGabarits', 'edlRedactions',
+    'annonceRedactions', 'candidatures', 'visites',
+  ];
+
+  // Identité du bailleur pour les courriers perso (à la place de la SCI). La
+  // signature reste celle enregistrée dans « Ma SCI ».
+  function identitePerso() {
+    return Object.assign({
+      nom: 'Grenier Thierry',
+      adresse: "66 route du Sablier\n24130 Saint Pierre d'Eyraud\nFrance",
+      ville: "Saint Pierre d'Eyraud",
+      tel: '0611402353',
+      email: '',
+      siret: '',
+      capitalSocial: '',
+      gerant: 'Thierry Grenier',
+      afficherTel: true,
+    }, full.identitePerso || {}, { signature: (full.sci && full.sci.signature) || '' });
+  }
+
+  function dansEspace(r, espace) {
+    if (espace === 'tout') return true;
+    return (r && r.espace === 'perso') === (espace === 'perso');
+  }
+
+  function construireVue() {
+    Object.keys(data).forEach((k) => { delete data[k]; });
+    Object.keys(full).forEach((k) => {
+      data[k] = TABLEAUX_PAR_ESPACE.includes(k) && Array.isArray(full[k])
+        ? full[k].filter((r) => dansEspace(r, espaceCourant))
+        : full[k];
+    });
+    TABLEAUX_PAR_ESPACE.forEach((k) => { if (!Array.isArray(data[k])) data[k] = []; });
+    if (espaceCourant === 'perso') {
+      data.sci = identitePerso();
+      data.bailModele = full.bailModelePerso || '';
+    }
+    refsVue = Object.assign({}, data);
+  }
+
+  // Reporte la vue dans `full` : les fiches de l'espace affiché sont remplacées
+  // par celles de la vue (ajouts, modifications, suppressions), celles de
+  // l'autre espace ne sont jamais touchées.
+  function reporterVue() {
+    TABLEAUX_PAR_ESPACE.forEach((k) => {
+      const vue = Array.isArray(data[k]) ? data[k] : [];
+      if (espaceCourant === 'perso') vue.forEach((r) => { if (r && typeof r === 'object') r.espace = 'perso'; });
+      const autres = espaceCourant === 'tout' ? []
+        : (Array.isArray(full[k]) ? full[k] : []).filter((r) => !dansEspace(r, espaceCourant));
+      full[k] = autres.concat(vue);
+    });
+    // Les autres clés ne sont recopiées que si l'application les a remplacées
+    // (sinon une valeur périmée de la vue écraserait par exemple syncMeta).
+    Object.keys(data).forEach((k) => {
+      if (TABLEAUX_PAR_ESPACE.includes(k) || data[k] === refsVue[k]) return;
+      if (espaceCourant === 'perso' && k === 'sci') return;
+      if (espaceCourant === 'perso' && k === 'bailModele') { full.bailModelePerso = data[k]; return; }
+      full[k] = data[k];
+    });
+    refsVue = Object.assign({}, data);
+  }
+
+  construireVue();
 
   // D'anciennes versions recopiaient la signature de la SCI (image base64 de
   // plusieurs centaines de Ko) dans CHAQUE état des lieux et dans CHAQUE
@@ -22,7 +99,7 @@
     });
     return changed;
   }
-  if (purgeSignaturesDupliquees(data)) Storage.save(data);
+  if (purgeSignaturesDupliquees(full)) Storage.save(full);
 
   // ---------- Utilities ----------
   function deviceId() {
@@ -58,13 +135,16 @@
   }
 
   function save() {
-    data.syncMeta = { updatedAt: new Date().toISOString(), updatedBy: deviceId() };
-    const ok = Storage.save(data);
+    reporterVue();
+    full.syncMeta = { updatedAt: new Date().toISOString(), updatedBy: deviceId() };
+    data.syncMeta = full.syncMeta;
+    refsVue.syncMeta = full.syncMeta;
+    const ok = Storage.save(full);
     if (!ok) {
       alert("⚠️ La sauvegarde a échoué (stockage plein ou indisponible). Vos dernières modifications n'ont probablement PAS été enregistrées.\n\nExportez vos données immédiatement (bouton \"Exporter mes données (.zip)\" dans le menu de gauche) avant de continuer, puis libérez de la place si besoin.");
     }
     if (window.QfSync && window.QfAuth && window.QfAuth.currentUser) {
-      window.QfSync.save(window.QfAuth.currentUser.uid, data).then(() => {
+      window.QfSync.save(window.QfAuth.currentUser.uid, full).then(() => {
         setSyncErrorBadge(false);
       }).catch((e) => {
         console.error('Échec de la synchronisation cloud (les données restent enregistrées localement)', e);
@@ -290,9 +370,59 @@
   const EDL_METER_DEFAULTS = ['Électricité Heures Creuses', 'Électricité Heures Pleines', 'Eau', 'Gaz'];
   const EDL_CLES_DEFAULTS = ["Clés de la porte d'entrée", 'Clés du portillon jardin', 'Clé du box extérieur', 'Clé de la boîte aux lettres', 'Manette bip'];
 
+  // ---------- Espaces SCI / St Simon Perso ----------
+  // Libellés qui changent avec l'espace : l'élément porte data-txt-perso, son
+  // texte SCI d'origine est mémorisé à la première bascule.
+  function appliquerLibellesEspace() {
+    document.querySelectorAll('[data-txt-perso]').forEach((el) => {
+      if (el.dataset.txtSci === undefined) el.dataset.txtSci = el.textContent;
+      el.textContent = espaceCourant === 'perso' ? el.dataset.txtPerso : el.dataset.txtSci;
+    });
+    document.documentElement.classList.toggle('espace-perso', espaceCourant === 'perso');
+  }
+
+  function basculerEspace(espace) {
+    if (espace === espaceCourant) return;
+    reporterVue();
+    espaceCourant = espace;
+    construireVue();
+    // Un document préparé ou un état des lieux ouvert appartient à l'ancien
+    // espace : on ne le garde pas.
+    lastGenerated = null;
+    currentEdlRedaction = null;
+    const dl = byId('btn-download-pdf');
+    if (dl) dl.disabled = true;
+    const apercu = byId('doc-preview');
+    if (apercu) { apercu.className = 'doc-empty'; apercu.textContent = "L'aperçu du document apparaîtra ici."; }
+    // La ville du « Fait à » est reprise de l'identité du nouvel espace.
+    const ville = byId('doc-ville');
+    if (ville) ville.value = '';
+    appliquerLibellesEspace();
+  }
+
+  // Exécute fn sur l'ensemble des données (SCI et perso) : exports, recherche
+  // des fichiers à envoyer au cloud. La vue de l'espace affiché est rétablie.
+  function avecToutesLesDonnees(fn) {
+    reporterVue();
+    const precedent = espaceCourant;
+    espaceCourant = 'tout';
+    construireVue();
+    const retablir = () => { reporterVue(); espaceCourant = precedent; construireVue(); };
+    let res;
+    try { res = fn(); } catch (e) { retablir(); throw e; }
+    if (res && typeof res.then === 'function') return res.finally(retablir);
+    retablir();
+    return res;
+  }
+
+  function libelleEspace(texte) {
+    return espaceCourant === 'perso' ? String(texte).replace(/ SCI$/, ' perso') : texte;
+  }
+
   // ---------- Navigation ----------
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      basculerEspace(btn.dataset.espace || 'sci');
       showView(btn.dataset.view);
       closeSidebar();
     });
@@ -324,6 +454,7 @@
   // defaut : on ouvre celui de la vue affichee pour que l'entree active reste
   // visible.)
   function groupeDeLaVue(view) {
+    if (espaceCourant === 'perso') return 'perso';
     if (view.indexOf('charges-') === 0) return 'charges';
     if (view.indexOf('docsadmin-') === 0) return 'docsadmin';
     if (view.indexOf('credits-') === 0) return 'credits';
@@ -353,7 +484,8 @@
     // entrées a sa propre section, comme bail et etatslieux. Seuls les groupes
     // dont les entrées partagent un même écran en ont besoin.
     const sectionId = isCharges ? 'view-charges' : isDocsAdmin ? 'view-docsadmin' : isCredits ? 'view-credits' : isFacturesTravaux ? 'view-facturestravaux' : 'view-' + view;
-    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active',
+      b.dataset.view === view && (b.dataset.espace || 'sci') === espaceCourant));
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === sectionId));
     if (view === 'dashboard') renderDashboard();
     if (view === 'ebook') renderEbookView();
@@ -412,6 +544,7 @@
     tabbar.addEventListener('click', (e) => {
       const tab = e.target.closest('.tab');
       if (!tab) return;
+      if (tab.dataset.tabView && tab.dataset.tabView.indexOf('annonces-') === 0) basculerEspace('sci');
       showView(tab.dataset.tabView || vueChargesParDefaut());
       window.scrollTo(0, 0);
     });
@@ -611,7 +744,8 @@
   }
 
   function contexteDocument(l, bien, periode, periodeLabel, ville) {
-    const bailleurBlock = [data.sci.nom, data.sci.adresse, data.sci.siret ? `SIRET : ${data.sci.siret}` : '']
+    const bailleurBlock = [data.sci.nom, data.sci.adresse, data.sci.siret ? `SIRET : ${data.sci.siret}` : '',
+      data.sci.afficherTel && data.sci.tel ? `Tél : ${data.sci.tel}` : '']
       .filter(Boolean).join('\n');
     const locataireBlock = [l.nom, l.designation, l.adresseDestinataire || bien.adresse].filter(Boolean).join('\n');
     return {
@@ -731,8 +865,9 @@
   // quittance. Affichée une seule fois par jour et par appareil, pour prévenir
   // sans harceler à chaque ouverture — sauf si de nouvelles relances viennent
   // d'être créées, ce qui est toujours signalé.
-  const ALERTE_KEY = 'qf_alerte_impayes';
+  const ALERTE_KEY_BASE = 'qf_alerte_impayes';
   function alerterImpayes(ym, impayes) {
+    const ALERTE_KEY = ALERTE_KEY_BASE + (espaceCourant === 'perso' ? '_perso' : '');
     const now = new Date();
     const moisCourant = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     if (ym !== moisCourant || now.getDate() < 10 || impayes.length === 0) return;
@@ -1515,10 +1650,10 @@
   function updateSyncMetaStatus() {
     const el = byId('sync-meta-status');
     if (!el) return;
-    if (!data.syncMeta || !data.syncMeta.updatedAt) { el.textContent = ''; return; }
-    const d = new Date(data.syncMeta.updatedAt);
+    if (!full.syncMeta || !full.syncMeta.updatedAt) { el.textContent = ''; return; }
+    const d = new Date(full.syncMeta.updatedAt);
     const when = isNaN(d) ? '' : d.toLocaleString('fr-FR');
-    const fromHere = data.syncMeta.updatedBy === deviceId();
+    const fromHere = full.syncMeta.updatedBy === deviceId();
     el.textContent = when ? `Dernière modification : ${when}${fromHere ? '' : ' (depuis un autre appareil)'}.` : '';
   }
   byId('btn-save-sci').addEventListener('click', () => {
@@ -1628,8 +1763,9 @@
       'facturesTravaux', 'bienGabarits', 'edlRedactions', 'edlModeles',
       'annonceRedactions', 'candidatures', 'visites',
     ];
-    if (lists.some((k) => Array.isArray(data[k]) && data[k].length > 0)) return true;
-    return !!(data.sci && (data.sci.nom || data.sci.siret));
+    reporterVue();
+    if (lists.some((k) => Array.isArray(full[k]) && full[k].length > 0)) return true;
+    return !!(full.sci && (full.sci.nom || full.sci.siret));
   }
 
   // Une saisie est-elle en cours quelque part ? Les écrans à saisie continue
@@ -1681,10 +1817,13 @@
     // ferait disparaître ses modifications si son horloge retarde.
     const distant = remoteData.syncMeta || {};
     const distantLe = distant.updatedAt || '';
-    const localLe = (data.syncMeta && data.syncMeta.updatedAt) || '';
+    const localLe = (full.syncMeta && full.syncMeta.updatedAt) || '';
     if (saisieEnAttenteDeSauvegarde()) return false;
     if (distant.updatedBy === deviceId() && distantLe && localLe && distantLe <= localLe) return false;
 
+    // Toute modification encore dans la vue est d'abord reportée : c'est sur
+    // l'ensemble des données (SCI et perso) que se fait la fusion.
+    reporterVue();
     const fusionne = Storage.mergeWithDefaults(remoteData);
     // mergeWithDefaults REMPLACE chaque tableau en bloc par sa version
     // distante : une fiche créée localement pendant qu'on attendait encore la
@@ -1700,17 +1839,18 @@
     if (infos && infos.jamaisPublie && window.QfSync && window.QfSync.recordCategories) {
       window.QfSync.recordCategories.forEach((k) => {
         const distants = Array.isArray(fusionne[k]) ? fusionne[k] : [];
-        const inedites = (Array.isArray(data[k]) ? data[k] : [])
+        const inedites = (Array.isArray(full[k]) ? full[k] : [])
           .filter((r) => r && infos.jamaisPublie(k, r));
         if (inedites.length) { fusionne[k] = distants.concat(inedites); repeche = true; }
       });
     }
-    Object.assign(data, fusionne);
+    Object.assign(full, fusionne);
+    construireVue();
     // Les données venues du cloud peuvent encore contenir les anciennes copies
     // de signature : on les allège ici aussi, sinon un appareil déjà nettoyé
     // les récupérerait à chaque synchronisation. Si on a allégé quelque chose,
     // save() renvoie la version épurée vers le cloud pour les autres appareils.
-    if (purgeSignaturesDupliquees(data)) { save(); refreshCurrentView(); return true; }
+    if (purgeSignaturesDupliquees(full)) { construireVue(); save(); refreshCurrentView(); return true; }
     if (repeche) {
       // Des fiches viennent d'être repêchées : elles n'existent PAS côté
       // serveur (jamaisPublie). Les publier tout de suite via save() plutôt
@@ -1724,7 +1864,7 @@
       // locale et la modification faite depuis l'autre appareil disparaît de
       // l'écran. (On écrit directement via Storage, pas via save(), qui
       // renverrait ces mêmes données vers le cloud en boucle.)
-      Storage.save(data);
+      Storage.save(full);
     }
     refreshCurrentView();
     return true;
@@ -1744,13 +1884,14 @@
       // vraies données du nouveau compte arrivent ensuite via onRemoteData.
       const lastUid = localStorage.getItem('qf_last_uid');
       if (lastUid && lastUid !== user.uid) {
-        Object.keys(data).forEach((k) => { delete data[k]; });
-        Object.assign(data, Storage.mergeWithDefaults({}));
+        Object.keys(full).forEach((k) => { delete full[k]; });
+        Object.assign(full, Storage.mergeWithDefaults({}));
+        construireVue();
         // Sans ce Storage.save(), la purge ne touchait que la mémoire :
         // IndexedDB gardait les données de l'ANCIEN compte, et un simple
         // rechargement de page les ramenait via Storage.load() au tout
         // prochain démarrage — exactement la fuite que ce correctif visait.
-        Storage.save(data);
+        Storage.save(full);
         localStorage.removeItem('qf_data_v1'); // filet de sécurité hérité de l'ancien compte
         FilesDb.resetPendingQueue();
       }
@@ -2148,6 +2289,7 @@
       ctx.sciSiret = data.sci.siret || '';
       ctx.sciAdresse = data.sci.adresse || '';
       ctx.gerant = data.sci.gerant || '';
+      ctx.bailleurPersonne = espaceCourant === 'perso';
       ctx.locataireNaissanceLieu = l.lieuNaissance || '';
       ctx.locataireNaissanceDate = l.dateNaissance ? new Date(`${l.dateNaissance}T00:00:00`).toLocaleDateString('fr-FR') : '';
       ctx.locataireAdresse = l.adresseDestinataire || bien.adresse;
@@ -3670,7 +3812,10 @@
   // ---------- Factures et travaux ----------
   function renderFacturesTravauxView(cat) {
     currentFacturesTravauxCategory = cat;
-    byId('facturestravaux-title').textContent = FACTURES_TRAVAUX_CATEGORIES[cat] || 'Factures et travaux';
+    byId('facturestravaux-title').textContent = libelleEspace(FACTURES_TRAVAUX_CATEGORIES[cat] || 'Factures et travaux');
+    document.querySelectorAll('#facturestravaux-categorie option, select option[value="factures"], select option[value="travaux"]').forEach((o) => {
+      if (FACTURES_TRAVAUX_CATEGORIES[o.value]) o.textContent = libelleEspace(FACTURES_TRAVAUX_CATEGORIES[o.value]);
+    });
     byId('facturestravaux-date').value = todayISO();
     byId('facturestravaux-libelle').value = '';
     byId('facturestravaux-fichier').value = '';
@@ -3760,7 +3905,7 @@
     }
     tbody.innerHTML = docs.map((d) => {
       const dateLabel = d.date ? new Date(d.date + 'T00:00:00').toLocaleDateString('fr-FR') : '\u2014';
-      const cat = FACTURES_TRAVAUX_CATEGORIES[d.categorie] || '';
+      const cat = libelleEspace(FACTURES_TRAVAUX_CATEGORIES[d.categorie] || '');
       return '<tr>'
         + '<td data-label="Date">' + dateLabel + (fCat !== 'courante' && cat ? '<br><span class="badge badge-inactive">' + escapeHTML(cat) + '</span>' : '') + '</td>'
         + '<td data-label="Nature">' + escapeHTML(d.typeTravaux || '\u2014') + '</td>'
@@ -7580,7 +7725,7 @@
     const originalText = btn.textContent;
     btn.disabled = true;
     btn.textContent = "Préparation de l'archive...";
-    try {
+    try { await avecToutesLesDonnees(async () => {
       const zip = new JSZip();
       const manifest = {};
 
@@ -7684,7 +7829,8 @@
       }
 
       zip.file('manifest.json', JSON.stringify(manifest, null, 2));
-      zip.file('donnees.json', JSON.stringify(data, null, 2));
+      reporterVue();
+      zip.file('donnees.json', JSON.stringify(full, null, 2));
 
       const blob = await zip.generateAsync({ type: 'blob' });
       const url = URL.createObjectURL(blob);
@@ -7694,7 +7840,7 @@
       a.download = `quittance-facile-sauvegarde-${stamp}.zip`;
       a.click();
       URL.revokeObjectURL(url);
-    } catch (e) {
+    }); } catch (e) {
       console.error(e);
       alert("Une erreur est survenue lors de la génération de l'archive.");
     } finally {
@@ -7721,7 +7867,10 @@
       try {
         const parsed = JSON.parse(reader.result);
         if (!confirm('Importer ces données remplacera vos données actuelles. Continuer ?')) return;
+        basculerEspace('tout');
         Object.assign(data, {
+          identitePerso: parsed.identitePerso,
+          bailModelePerso: parsed.bailModelePerso || '',
           sci: parsed.sci || {},
           biens: parsed.biens || [],
           locataires: parsed.locataires || [],
@@ -7744,6 +7893,7 @@
           reglagesAnnonce: parsed.reglagesAnnonce || Storage.mergeWithDefaults({}).reglagesAnnonce,
         });
         save();
+        basculerEspace('sci');
         showView('dashboard');
         alert('Import terminé.');
       } catch (err) {
@@ -7776,7 +7926,10 @@
         await FilesDb.saveFile(fileId, blob);
       }
 
+      basculerEspace('tout');
       Object.assign(data, {
+        identitePerso: parsed.identitePerso,
+        bailModelePerso: parsed.bailModelePerso || '',
         sci: parsed.sci || {},
         biens: parsed.biens || [],
         locataires: parsed.locataires || [],
@@ -7799,6 +7952,7 @@
         reglagesAnnonce: parsed.reglagesAnnonce || Storage.mergeWithDefaults({}).reglagesAnnonce,
       });
       save();
+      basculerEspace('sci');
       showView('dashboard');
       alert('Import terminé.');
     } catch (err) {
@@ -7836,7 +7990,7 @@
     if (!uid || !window.QfFileSync) { alert('Vous devez être connecté pour synchroniser vos fichiers.'); return; }
     const btn = byId('btn-migrate-files');
     const status = byId('migrate-files-status');
-    const ids = collectAllFileIds();
+    const ids = avecToutesLesDonnees(collectAllFileIds);
     btn.disabled = true;
     let done = 0, ok = 0, missing = 0, failed = 0;
     for (const fileId of ids) {

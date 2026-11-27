@@ -1507,3 +1507,8 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 /* Fenetre « Envoyer des quittances » : les nombres sont des cibles, pas du
    texte — ils doivent rester confortables au pouce. */
 #eq-combien .toggle-btn{min-width:56px;text-align:center;}
+
+/* ---------- Espace St Simon Perso ---------- */
+.nav-perso-titre{padding:10px 12px 4px 24px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;}
+.espace-banner{display:none;margin:0 0 16px;padding:8px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:13.5px;}
+.espace-perso .espace-banner{display:block;}
