@@ -453,8 +453,14 @@
   // A quel groupe du menu appartient une vue ? (les groupes sont replies par
   // defaut : on ouvre celui de la vue affichee pour que l'entree active reste
   // visible.)
+  // Dans l'espace perso, les groupes repliables portent le préfixe « perso- ».
   function groupeDeLaVue(view) {
-    if (espaceCourant === 'perso') return 'perso';
+    const groupe = groupeSciDeLaVue(view);
+    if (espaceCourant !== 'perso') return groupe;
+    return groupe ? 'perso-' + groupe : null;
+  }
+
+  function groupeSciDeLaVue(view) {
     if (view.indexOf('charges-') === 0) return 'charges';
     if (view.indexOf('docsadmin-') === 0) return 'docsadmin';
     if (view.indexOf('credits-') === 0) return 'credits';

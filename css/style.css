@@ -1524,3 +1524,7 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 .nav-btn.nav-perso-entree{border-left-color:var(--warn);background:var(--warn-bg);}
 .nav-btn.nav-espace-titre.active{background:var(--accent-grad);color:var(--on-accent);}
 .nav-btn.nav-perso-entree.active{background:var(--warn);color:#fff;}
+
+/* Groupes repliables à l'intérieur de l'espace perso. */
+.nav-perso-sousgroupe{padding-left:24px;}
+#nav-subgroup-perso .nav-subgroup .nav-btn-sub{padding-left:36px;}
