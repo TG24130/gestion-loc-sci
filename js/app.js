@@ -576,7 +576,25 @@
   document.querySelectorAll('[data-action="quick-bien"], [data-action="new-bien"]').forEach((b) => b.addEventListener('click', () => openBienModal()));
 
   // ---------- Dashboard ----------
+  // Rappel de sauvegarde : l'export .zip est la seule copie complète des
+  // données hors de l'application (Firebase, GitHub...). La date du dernier
+  // export est synchronisée, pour que tous les appareils la connaissent.
+  const DELAI_RAPPEL_EXPORT_JOURS = 30;
+  function renderRappelExport() {
+    const bloc = byId('rappel-export');
+    if (!bloc) return;
+    const dernier = full.dernierExport ? new Date(full.dernierExport) : null;
+    const jours = dernier ? Math.floor((Date.now() - dernier.getTime()) / 86400000) : null;
+    if (dernier && jours < DELAI_RAPPEL_EXPORT_JOURS) { bloc.hidden = true; return; }
+    byId('rappel-export-texte').textContent = dernier
+      ? `Dernière sauvegarde de vos données le ${dernier.toLocaleDateString('fr-FR')} (il y a ${jours} jours). Pensez à exporter vos données et à ranger l'archive hors de l'application.`
+      : "Aucune sauvegarde de vos données n'a encore été faite depuis cette fonction. Pensez à exporter vos données et à ranger l'archive hors de l'application.";
+    bloc.hidden = false;
+  }
+  byId('rappel-export-btn').addEventListener('click', () => byId('btn-export').click());
+
   function renderDashboard() {
+    renderRappelExport();
     // Les elements du mode d'essai ("Tester avec un exemple") ne doivent jamais
     // fausser les chiffres reels ni le suivi des paiements.
     byId('stat-biens').textContent = data.biens.filter((b) => !b.isTest).length;
@@ -7854,7 +7872,13 @@
       a.download = `quittance-facile-sauvegarde-${stamp}.zip`;
       a.click();
       URL.revokeObjectURL(url);
-    }); } catch (e) {
+    });
+      full.dernierExport = new Date().toISOString();
+      data.dernierExport = full.dernierExport;
+      refsVue.dernierExport = full.dernierExport;
+      save();
+      renderRappelExport();
+    } catch (e) {
       console.error(e);
       alert("Une erreur est survenue lors de la génération de l'archive.");
     } finally {

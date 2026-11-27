@@ -1528,3 +1528,8 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 /* Groupes repliables à l'intérieur de l'espace perso. */
 .nav-perso-sousgroupe{padding-left:24px;}
 #nav-subgroup-perso .nav-subgroup .nav-btn-sub{padding-left:36px;}
+
+/* Rappel de sauvegarde mensuelle sur le tableau de bord. */
+.rappel-export{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:14px;}
+.rappel-export[hidden]{display:none;}
+.rappel-export span{flex:1 1 260px;}
