@@ -481,9 +481,15 @@
     if (bouton) bouton.classList.remove('collapsed');
   }
 
+  // Espace de la dernière vue affichée : un simple rafraîchissement (retour de
+  // synchronisation, enregistrement) ne doit pas rouvrir un groupe du menu que
+  // l'utilisateur vient de replier. On ne l'ouvre qu'en changeant de page.
+  let espaceDerniereVue = null;
   function showView(view) {
+    const changementDePage = view !== currentView || espaceDerniereVue !== espaceCourant;
     currentView = view;
-    ouvrirGroupeDeLaVue(view);
+    espaceDerniereVue = espaceCourant;
+    if (changementDePage) ouvrirGroupeDeLaVue(view);
     const isCharges = view.indexOf('charges-') === 0;
     const isDocsAdmin = view.indexOf('docsadmin-') === 0;
     const isCredits = view.indexOf('credits-') === 0;
