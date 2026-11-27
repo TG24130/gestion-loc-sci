@@ -465,6 +465,8 @@
   }
 
   function ouvrirGroupeDeLaVue(view) {
+    const persoMenu = byId('nav-subgroup-perso');
+    if (persoMenu) persoMenu.classList.toggle('collapsed', espaceCourant !== 'perso');
     const groupe = groupeDeLaVue(view);
     if (!groupe) return;
     const sousMenu = byId('nav-subgroup-' + groupe);

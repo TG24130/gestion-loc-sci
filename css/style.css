@@ -1512,7 +1512,7 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 .nav-perso-titre{padding:10px 12px 4px 24px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;}
 .espace-banner{display:none;margin:0 0 16px;padding:8px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:13.5px;}
 .espace-perso .espace-banner{display:block;}
-/* Le groupe perso doit se distinguer des groupes SCI : séparateur, texte
-   normal plus grand et couleur d'accent, pour ne pas passer inaperçu. */
-.nav-perso-toggle{margin-top:14px;padding-top:14px;border-top:1px solid var(--sidebar-rule);}
-.nav-perso-toggle span:first-child{font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--warn);}
+/* Entrée perso au même format que « Tableau de bord SCI », précédée d'un
+   séparateur ; ses sous-menus ne s'affichent que dans l'espace perso. */
+.nav-perso-entree{margin-top:14px;position:relative;}
+.nav-perso-entree::before{content:"";position:absolute;left:0;right:0;top:-8px;border-top:1px solid var(--sidebar-rule);}
