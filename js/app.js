@@ -775,6 +775,20 @@
     return arrondi((Number(l.charges) || 0) + provisionTeomDuMois(l, ym));
   }
 
+  // À partir de janvier 2027, le loyer et les charges (provision TEOM
+  // comprise) d'un terme sont ceux saisis dans la fiche du BIEN. Avant, ce sont
+  // ceux de la fiche du locataire, plus sa provision TEOM éventuelle. Un bien
+  // sans loyer renseigné garde l'ancien calcul.
+  const MOIS_MONTANTS_DU_BIEN = '2027-01';
+  function montantsMensuels(l, ym) {
+    const bien = bienById(l.bienId);
+    const mois = ym || moisCourantISO();
+    if (bien && mois >= MOIS_MONTANTS_DU_BIEN && Number(bien.loyer) > 0) {
+      return { loyer: arrondi(Number(bien.loyer) || 0), charges: arrondi(Number(bien.charges) || 0) };
+    }
+    return { loyer: arrondi(Number(l.loyer) || 0), charges: chargesMensuelles(l, mois) };
+  }
+
   function contexteDocument(l, bien, periode, periodeLabel, ville) {
     const bailleurBlock = [data.sci.nom, data.sci.adresse, data.sci.siret ? `SIRET : ${data.sci.siret}` : '',
       data.sci.afficherTel && data.sci.tel ? `Tél : ${data.sci.tel}` : '']
@@ -819,7 +833,8 @@
       if (etat === 'paye') nbPayes++;
       else if (etat === 'impaye') impayes.push(l);
       const bien = bienById(l.bienId);
-      const mensuel = (Number(l.loyer) || 0) + chargesMensuelles(l, ym);
+      const mt = montantsMensuels(l, ym);
+      const mensuel = mt.loyer + mt.charges;
       // Un loyer trimestriel appelle trois mois de loyer a l'echeance.
       const attendu = (etat === 'nondu' || etat === 'horssuivi') ? 0
         : mensuel * ((l.periodicite || 'mensuelle') === 'trimestrielle' ? 3 : 1);
@@ -846,6 +861,7 @@
       byId('doc-locataire').value = btn.dataset.quittanceLoc;
       byId('doc-locataire').dispatchEvent(new Event('change'));
       byId('doc-periode').value = ym;
+      prefillMontantsTerme();
     }));
 
     alerterImpayes(ym, impayes);
@@ -864,7 +880,8 @@
     if (!bien) return null;
     const nbMois = (l.periodicite || 'mensuelle') === 'trimestrielle' ? 3 : 1;
     // Montant du terme charges comprises (trois mois pour un loyer trimestriel).
-    const montant = ((Number(l.loyer) || 0) + chargesMensuelles(l, ym)) * nbMois;
+    const mt = montantsMensuels(l, ym);
+    const montant = arrondi((mt.loyer + mt.charges) * nbMois);
     const periodeLabel = Documents.periodLabel(ym, nbMois);
     const ctx = contexteDocument(l, bien, ym, periodeLabel, '');
     ctx.montantImpaye = montant;
@@ -2081,13 +2098,23 @@
     prefillFromLocataire();
   }
 
+  // Loyer et charges du mois choisi : ils changent avec la période (fiche du
+  // bien à partir de janvier 2027), d'où un recalcul à chaque changement.
+  function prefillMontantsTerme() {
+    const l = locataireById(locSelect.value);
+    if (!l) return;
+    const mt = montantsMensuels(l, byId('doc-periode').value);
+    byId('doc-loyer').value = mt.loyer;
+    byId('doc-charges').value = mt.charges;
+    byId('doc-total-du').value = arrondi(mt.loyer + mt.charges);
+    majNotePeriodicite();
+  }
+  byId('doc-periode').addEventListener('change', prefillMontantsTerme);
+
   function prefillFromLocataire() {
     const l = locataireById(locSelect.value);
     if (!l) return;
-    byId('doc-loyer').value = l.loyer;
-    const ymDoc = byId('doc-periode').value;
-    byId('doc-charges').value = chargesMensuelles(l, ymDoc);
-    byId('doc-total-du').value = (Number(l.loyer) || 0) + chargesMensuelles(l, ymDoc);
+    prefillMontantsTerme();
     byId('doc-montant-paye').value = '';
     byId('doc-montant-impaye').value = '';
     byId('med-montant').value = '';
