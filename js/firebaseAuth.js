@@ -9,7 +9,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from './vendor/firebase/firebase-auth.js';
-import { firebaseApp } from './firebaseInit.js?v=2026120401';
+import { firebaseApp } from './firebaseInit.js?v=2026120402';
 
 const auth = getAuth(firebaseApp);
 

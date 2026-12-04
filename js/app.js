@@ -461,6 +461,8 @@
   }
 
   function groupeSciDeLaVue(view) {
+    // TEOM SMD3 est une entrée directe du menu perso, pas un groupe repliable.
+    if (espaceCourant === 'perso' && view === 'charges-teom') return null;
     if (view.indexOf('charges-') === 0) return 'charges';
     if (view.indexOf('docsadmin-') === 0) return 'docsadmin';
     if (view.indexOf('credits-') === 0) return 'credits';
@@ -2127,6 +2129,8 @@
   // Courrier de passage à la TEOM : la provision par défaut dépend du bien
   // (30 € la maison 229A, 15 € le bureau, 25 € les maisons 1 à 5).
   function provisionTeomParDefaut(l, bien) {
+    // Biens de l'espace St Simon Perso : 20 € par mois.
+    if (espaceCourant === 'perso') return 20;
     const texte = `${bien ? bien.nom : ''} ${l.designation || ''}`;
     if (/bureau/i.test(texte)) return 15;
     if (bien && (bien.groupe ? bien.groupe === 'maison-229a' : /229\s*a(?![a-z0-9])/i.test(String(bien.nom || '')))) return 30;
