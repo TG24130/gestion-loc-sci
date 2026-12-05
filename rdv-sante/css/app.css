@@ -1,0 +1,173 @@
+/*
+  VOICE   : calme, clair, rassurant — un carnet de santé tenu à la main.
+  IDEA    : le carnet de rendez-vous papier : une page par date, l'heure en grand dans la marge.
+  PICTURE : la liste elle-même ; le prochain rendez-vous en grande carte bleue en tête.
+  COLOUR  : fond blanc, encre presque noire, bleu « carnet » #1d4f91, accent corail pour « bientôt ».
+  TYPE    : Atkinson Hyperlegible (conçue pour les malvoyants), 18 px de base, jamais sous 15 px.
+  LAYOUT  : une colonne de 640 px max, barre d'onglets fixe en bas, gros boutons de 56 px.
+*/
+@font-face { font-family: "Atkinson"; src: url(../fonts/atkinson-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url(../fonts/atkinson-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --fond: #ffffff;
+  --fond-doux: #f2f5f9;
+  --encre: #141a22;
+  --encre-douce: #46505c;     /* contraste 8:1 sur blanc */
+  --bleu: #1d4f91;
+  --bleu-fonce: #143a6c;
+  --bleu-pale: #e3ecf7;
+  --corail: #b8401e;          /* contraste 5,6:1 sur blanc */
+  --rouge: #a31b1b;
+  --trait: #c9d2dc;
+  --barre-h: 72px;
+  --rayon: 14px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fond); color: var(--encre);
+  font: 18px/1.5 "Atkinson", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-x: clip;
+  padding-bottom: calc(var(--barre-h) + env(safe-area-inset-bottom) + 24px);
+}
+h1, h2, h3 { line-height: 1.15; margin: 0; text-wrap: balance; }
+
+/* En-tête */
+.entete {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--bleu); color: #fff;
+  padding: calc(env(safe-area-inset-top) + 14px) 20px 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.entete h1 { font-size: 26px; }
+.retour {
+  appearance: none; border: 0; background: rgba(255,255,255,.16); color: #fff;
+  font: inherit; font-weight: 700; min-height: 48px; padding: 0 16px 0 10px;
+  border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+}
+.retour svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.avertissement { background: #fff4d6; color: #5a3d00; padding: 12px 20px; font-size: 16px; border-bottom: 1px solid #e8cf86; }
+
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px; outline: none; }
+
+/* Boutons */
+.btn {
+  appearance: none; font: inherit; font-weight: 700; font-size: 19px;
+  min-height: 56px; padding: 0 22px; border-radius: var(--rayon);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 2px solid var(--bleu); background: var(--bleu); color: #fff;
+  cursor: pointer; text-decoration: none; text-align: center; line-height: 1.2;
+}
+.btn:active { transform: translateY(1px); }
+.btn.secondaire { background: #fff; color: var(--bleu); }
+.btn.danger { background: #fff; color: var(--rouge); border-color: var(--rouge); }
+.btn.large { width: 100%; }
+.btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+:focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
+
+/* Prochain rendez-vous */
+.prochain {
+  display: block; width: 100%; text-align: left; font: inherit; cursor: pointer;
+  background: var(--bleu); color: #fff; border: 0; border-radius: 20px;
+  padding: 20px 22px 22px; margin: 4px 0 20px;
+  box-shadow: 0 6px 18px rgba(20,58,108,.25);
+}
+.prochain .etiquette {
+  display: inline-block; background: #fff; color: var(--bleu-fonce);
+  font-weight: 700; font-size: 16px; padding: 4px 12px; border-radius: 99px;
+}
+.prochain .quand { font-size: 17px; margin-top: 14px; opacity: .92; }
+.prochain .jour { font-size: 26px; font-weight: 700; margin-top: 2px; }
+.prochain .heure { font-size: 40px; font-weight: 700; line-height: 1.1; margin-top: 4px; }
+.prochain .qui { font-size: 22px; font-weight: 700; margin-top: 12px; }
+.prochain .ou { font-size: 17px; opacity: .92; margin-top: 2px; }
+
+/* Liste */
+.mois { font-size: 20px; color: var(--bleu); margin: 28px 0 10px; text-transform: capitalize; }
+.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.carte {
+  display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 14px; align-items: center;
+  width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon);
+  padding: 12px 14px; min-height: 76px;
+}
+.carte:active { background: var(--fond-doux); }
+.date-bloc {
+  background: var(--bleu-pale); color: var(--bleu-fonce); border-radius: 12px;
+  text-align: center; padding: 6px 4px; line-height: 1.1;
+}
+.date-bloc .j, .date-bloc .n { display: block; }
+.date-bloc .j { font-size: 15px; font-weight: 700; text-transform: capitalize; }
+.date-bloc .n { font-size: 30px; font-weight: 700; }
+.carte .heure { font-weight: 700; font-size: 19px; white-space: nowrap; }
+.carte .qui { font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+.carte .sp { font-size: 16px; color: var(--encre-douce); }
+.carte.passe { border-style: dashed; }
+.carte.passe .date-bloc { background: var(--fond-doux); color: var(--encre-douce); }
+
+details.passes { margin-top: 28px; border-top: 2px solid var(--trait); padding-top: 8px; }
+details.passes summary {
+  cursor: pointer; font-size: 19px; font-weight: 700; color: var(--bleu);
+  min-height: 52px; display: flex; align-items: center; list-style: none;
+}
+details.passes summary::-webkit-details-marker { display: none; }
+details.passes summary::before { content: "▸"; margin-right: 10px; }
+details.passes[open] summary::before { content: "▾"; }
+
+/* État vide */
+.vide { text-align: center; padding: 32px 8px; }
+.vide > svg { width: 120px; height: 120px; }
+.vide h2 { font-size: 24px; margin: 16px 0 8px; }
+.vide p { color: var(--encre-douce); margin: 0 0 24px; }
+.vide .btn + .btn { margin-top: 12px; }
+
+/* Formulaire */
+form { display: grid; gap: 20px; }
+.champ { display: grid; gap: 6px; }
+.champ label, .champ .lib { font-weight: 700; font-size: 18px; }
+.champ .aide { font-size: 15px; color: var(--encre-douce); }
+.duo { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 14px; }
+input, textarea, select {
+  font: inherit; font-size: 19px; color: var(--encre); background: #fff;
+  border: 2px solid #8a96a3; border-radius: 12px; padding: 12px 14px; min-height: 56px; width: 100%;
+}
+textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
+input:focus, textarea:focus { border-color: var(--bleu); outline: 3px solid #f0a020; outline-offset: 1px; }
+.erreur { color: var(--rouge); font-size: 16px; font-weight: 700; }
+.champ.invalide input { border-color: var(--rouge); }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 20px; }
+legend { font-size: 20px; font-weight: 700; color: var(--bleu); padding: 0; margin-bottom: 12px; }
+.actions { display: grid; gap: 12px; margin-top: 8px; }
+
+/* Barre du bas */
+.barre {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+  background: #fff; border-top: 2px solid var(--trait);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.barre a {
+  min-height: var(--barre-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: var(--encre-douce); text-decoration: none; font-size: 15px; font-weight: 700;
+}
+.barre svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.barre a[aria-current="page"] { color: var(--bleu); background: var(--bleu-pale); box-shadow: inset 0 4px 0 var(--bleu); }
+
+/* Bientôt */
+.bientot { text-align: center; padding: 40px 12px; color: var(--encre-douce); }
+.bientot h2 { color: var(--encre); font-size: 24px; margin-bottom: 10px; }
+
+/* Message bref */
+.message {
+  position: fixed; left: 16px; right: 16px; bottom: calc(var(--barre-h) + env(safe-area-inset-bottom) + 14px);
+  max-width: 520px; margin: 0 auto; z-index: 20;
+  background: var(--encre); color: #fff; font-weight: 700; text-align: center;
+  padding: 16px 18px; border-radius: 14px; opacity: 0; transform: translateY(10px);
+  transition: opacity .2s, transform .2s; pointer-events: none;
+}
+.message.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .message { transition: none; } }
+@media (max-width: 360px) { .duo { grid-template-columns: minmax(0,1fr); } .prochain .heure { font-size: 34px; } }
