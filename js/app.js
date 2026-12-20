@@ -824,7 +824,6 @@
 
     const libelles = { paye: 'Payé', partiel: 'Partiel', impaye: 'Non payé', nondu: 'Non dû ce mois', horssuivi: 'Hors suivi' };
     const classes = { paye: 'paie-ok', partiel: 'paie-partiel', impaye: 'paie-non', nondu: 'badge-inactive', horssuivi: 'badge-inactive' };
-    const puces = { paye: '✓', partiel: '–', impaye: '✗', nondu: '—', horssuivi: '—' };
     let nbPayes = 0;
     let nbAttendus = 0;
     const impayes = [];
@@ -844,7 +843,7 @@
         + '<td data-label="Locataire">' + escapeHTML(l.nom) + '</td>'
         + '<td data-label="Bien">' + escapeHTML(bien ? bien.nom : '—') + '</td>'
         + '<td data-label="Montant attendu">' + (attendu ? euros(attendu) : '—') + '</td>'
-        + '<td data-label="Statut"><span class="badge ' + classes[etat] + '">' + puces[etat] + ' ' + libelles[etat] + '</span></td>'
+        + '<td data-label="Statut"><span class="badge ' + classes[etat] + '">' + libelles[etat] + '</span></td>'
         + '<td class="actions-cell">'
         + ((etat === 'paye' || etat === 'nondu' || etat === 'horssuivi') ? ''
             : '<button class="btn btn-sm" data-quittance-loc="' + l.id + '">Établir la quittance</button>')
@@ -4728,7 +4727,7 @@
     if (!label) return;
     const input = label.querySelector('input[type="file"]');
     label.textContent = nombre === 0
-      ? '+ Ajouter une photo'
+      ? 'Ajouter une photo'
       : `${nombre} photo${nombre > 1 ? 's' : ''} — en ajouter`;
     label.classList.toggle('a-des-photos', nombre > 0);
     // textContent a efface le champ de fichier : on le remet, c'est lui qui
@@ -4826,7 +4825,7 @@
       ${compareHTML}
       <textarea class="edl-redac-element-note" rows="1" placeholder="Note (optionnel)"></textarea>
       <div class="edl-photo-gallery"></div>
-      <label class="edl-photo-add-label">+ Ajouter une photo
+      <label class="edl-photo-add-label">Ajouter une photo
         <input type="file" accept="image/*" capture="environment" multiple hidden>
       </label>
     `;
@@ -4922,7 +4921,7 @@
       <input type="text" class="edl-redac-meter-consommation" placeholder="Consommation notée (ex : 120 kWh)">
       ${compareHTML}
       <div class="edl-photo-gallery"></div>
-      <label class="edl-photo-add-label">+ Ajouter une photo
+      <label class="edl-photo-add-label">Ajouter une photo
         <input type="file" accept="image/*" capture="environment" multiple hidden>
       </label>
     `;
@@ -5265,7 +5264,7 @@
       ${chipsVetusteHTML(c.nom)}
       ${compareHTML}
       <div class="edl-photo-gallery"></div>
-      <label class="edl-photo-add-label">+ Ajouter une photo
+      <label class="edl-photo-add-label">Ajouter une photo
         <input type="file" accept="image/*" capture="environment" multiple hidden>
       </label>
     `;
