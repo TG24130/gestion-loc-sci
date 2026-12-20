@@ -1,5 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Direction visuelle « Rondeur » — claire le jour, nocturne la nuit.
+   Direction visuelle « Menu foncé » (décembre 2026) : menu vert très sombre de
+   jour comme de nuit, contenu clair le jour et sombre la nuit, SCI en vert et
+   St Simon Perso en ambre. Maquettes : ../maquettes/ (hors dépôt).
    Le theme suit le reglage du systeme (prefers-color-scheme) : un etat des
    lieux se fait parfois en plein soleil, ou le fond clair reste plus lisible.
 
@@ -8,118 +10,101 @@
    theme : les apercus de documents (.doc*) et l'editeur de texte riche
    (.rte-editor), qui imitent du papier et alimentent les PDF.
 
-   ATTENTION : toute variable ajoutee ici doit l'etre AUSSI dans le bloc
-   sombre ci-dessous, sinon la valeur claire fuit sur fond sombre.
+   ATTENTION : toute variable de CONTENU ajoutee ici doit l'etre AUSSI dans le
+   bloc sombre ci-dessous, sinon la valeur claire fuit sur fond sombre. Celles
+   du menu (--sidebar-*, --sci, --perso) sont communes aux deux themes.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root{
-  --bg:#eef4f2;
+  color-scheme:light;
+  --bg:#eff3f2;
   --card-bg:#ffffff;
   /* Fond creux : champs de saisie, zones inertes posees sur une carte. */
-  --surface-2:#f3f8f6;
+  --surface-2:#f1f5f4;
 
-  /* Legerement plus soutenue que le fond du contenu, et non blanche : la
-     hierarchie se lit alors barre (le plus profond) < contenu < cartes
-     (blanches), ce qui rend le reperage gauche/droite immediat sans
-     recourir au bleu nuit d'origine. */
-  --sidebar-bg:#e5eeeb;
-  --sidebar-text:#586c66;
-  --sidebar-text-active:#ffffff;
-  --sidebar-strong:#16231F;
-  --sidebar-label:#889993;
-  --sidebar-hover:rgba(23,159,146,.10);
-  --sidebar-rule:#d6e3df;
+  --sidebar-bg:#0f2b27;
+  --sidebar-text:#b9d0ca;
+  --sidebar-strong:#ffffff;
+  --sidebar-label:#95b1aa;
+  --sidebar-hover:rgba(255,255,255,.07);
+  --sidebar-rule:#1f423c;
+  /* Les deux espaces : fond de l'entree active, et encre posee dessus. */
+  --sci:#2fcdb9;     --on-sci:#06241f;
+  --perso:#f5b553;   --on-perso:#2b1a02;
 
-  /* Teal, decline pour le fond clair. Le turquoise de la charte (#20C7B5)
-     est trop lumineux pour porter du texte blanc ou servir d'encre sur
-     blanc : il est assombri juste ce qu'il faut pour tenir le rapport de
-     contraste AA (5,4:1) sur du 14 px. La teinte de la charte reste
-     visible dans les fonds teintes (--accent-soft) et le degrade. */
-  --accent:#12776D;
-  --accent-dark:#0d5f57;
-  --accent-soft:rgba(32,199,181,.14);
-  --accent-grad:linear-gradient(145deg,#189C90,#12776D);
-  --accent-glow:0 4px 14px rgba(23,159,146,.24);
+  --accent:#0d7267;
+  --accent-dark:#0a5a51;
+  --accent-soft:#dcf0ec;
+  --accent-grad:var(--accent);
+  --accent-glow:none;
   --on-accent:#ffffff;
 
-  --text:#16211E;
-  --text-muted:#63756f;
-  --border:#e0eae6;
-  --danger:#c2504a;
+  --text:#10211e;
+  --text-muted:#53665f;
+  --border:#dae3e0;
+  /* Contour des champs : plus soutenu, il delimite une zone de saisie. */
+  --border-field:#b4c3be;
+  --danger:#b3372f;
 
-  --radius:20px;
-  --radius-sm:14px;
+  --radius:16px;
+  --radius-sm:11px;
   --radius-pill:999px;
 
-  --shadow:0 1px 2px rgba(22,35,55,.05), 0 8px 20px rgba(22,35,55,.045);
-  /* En clair la carte a besoin d'un contour ; en sombre c'est l'elevation
-     et le filet lumineux qui la detachent, la bordure grise sale le fond. */
+  --shadow:0 1px 2px rgba(15,35,30,.06), 0 8px 22px rgba(15,35,30,.05);
   --card-border:var(--border);
 
   /* Etats semantiques : paiements, badges, vetuste, statuts de documents. */
-  --ok:#1f6b4e;      --ok-bg:#e3f1ea;
-  --warn:#8a5312;    --warn-bg:#faeeda;
-  --bad:#a8362d;     --bad-bg:#fbe9e7;
-  --neutral:#63756f; --neutral-bg:#eaefed;
+  --ok:#17694a;      --ok-bg:#e2f2ea;
+  --warn:#84500f;    --warn-bg:#fbf0dc;
+  --bad:#a5322a;     --bad-bg:#fbe9e7;
+  --neutral:#53665f; --neutral-bg:#e6edeb;
 }
 
 @media (prefers-color-scheme: dark){
   :root{
-    /* Noir legerement teinte vers le vert plutot qu'un gris neutre :
-       l'ecran parait compose plutot qu'eteint. */
-    --bg:#0a1714;
-    --card-bg:#14231F;
-    --surface-2:#0f1d1a;
+    color-scheme:dark;
+    --bg:#0a1412;
+    --card-bg:#14231f;
+    --surface-2:#1a2c27;
 
-    --sidebar-bg:#0b1a16;
-    --sidebar-text:#9db8b1;
-    --sidebar-text-active:#06231f;
-    --sidebar-strong:#e6efec;
-    --sidebar-label:#6d8880;
-    --sidebar-hover:rgba(255,255,255,.055);
-    --sidebar-rule:rgba(255,255,255,.06);
+    --sidebar-bg:#06100e;
+    --sidebar-rule:#1a2e29;
 
-    /* Le turquoise de la charte, tel quel : sur fond sombre il peut rester
-       lumineux, c'est l'encre posee dessus qui devient sombre, et le
-       contraste reste excellent (9,7:1 sur le fond, 8,0:1 pour le texte
-       des boutons). */
-    --accent:#20C7B5;
-    --accent-dark:#179F92;
-    --accent-soft:rgba(32,199,181,.15);
-    --accent-grad:linear-gradient(145deg,#2FD9C6,#179F92);
-    --accent-glow:0 6px 22px rgba(32,199,181,.22);
-    /* Encre sombre sur le turquoise : du blanc y serait illisible. */
-    --on-accent:#06231f;
+    --accent:#2fcdb9;
+    --accent-dark:#57dccb;
+    --accent-soft:#13372f;
+    --on-accent:#06241f;
 
-    --text:#e6efec;
-    --text-muted:#8fa8a2;
-    --border:#29433C;
-    --danger:#E47B72;
+    --text:#e8f0ee;
+    --text-muted:#9bb0aa;
+    --border:#263a34;
+    --border-field:#3d564e;
+    --danger:#f09a91;
 
-    /* Le filet lumineux d'un pixel sur l'arete haute est ce qui distingue
-       une interface sombre soignee d'une interface claire simplement
-       inversee. Il remplace la bordure grise, qui salit le fond sombre. */
-    --shadow:inset 0 1px 0 rgba(255,255,255,.055), 0 1px 2px rgba(0,0,0,.5), 0 14px 30px rgba(0,0,0,.3);
-    --card-border:transparent;
+    --shadow:none;
 
-    --ok:#5fd9ae;      --ok-bg:#0f3129;
-    --warn:#f0b96a;    --warn-bg:#33260f;
-    --bad:#E47B72;     --bad-bg:#331d1b;
-    --neutral:#9db8b1; --neutral-bg:#1a2b26;
+    --ok:#6ddcb0;      --ok-bg:#12332a;
+    --warn:#f1bf74;    --warn-bg:#34270f;
+    --bad:#f09a91;     --bad-bg:#3a1f1c;
+    --neutral:#b0c3be; --neutral-bg:#20312c;
   }
 }
 
 *{box-sizing:border-box;}
 body{
   margin:0;
-  /* SF Pro Rounded sur iOS et macOS (native, aucun fichier a charger), repli
-     progressif ailleurs. C'est elle qui porte la « rondeur » de la direction :
-     les apercus de documents et l'editeur riche imposent leur propre Georgia
+  /* SF Pro Rounded sur iPhone, Segoe UI sur Windows : natives, rien a charger.
+     Les apercus de documents et l'editeur riche imposent leur propre Georgia
      et ne sont donc pas touches. */
-  font-family:ui-rounded, "SF Pro Rounded", "Varela Round", -apple-system,
-              "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  font-family:ui-rounded, "SF Pro Rounded", "Segoe UI Variable Text", "Segoe UI",
+              -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif;
   background:var(--bg);
   color:var(--text);
 }
+/* Sans cette ligne, les navigateurs affichent boutons et champs en Arial. */
+button, input, select, textarea{font-family:inherit;}
+::selection{background:var(--accent);color:var(--on-accent);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.sidebar :focus-visible{outline-color:var(--sci);}
 
 .app{
   display:flex;
@@ -135,8 +120,6 @@ body{
   display:flex;
   flex-direction:column;
   padding:20px 14px;
-  /* En clair la barre est blanche : sans ce filet elle se confondrait
-     avec le contenu, qui n'est que legerement teinte. */
   border-right:1px solid var(--sidebar-rule);
 }
 .brand{
@@ -147,9 +130,9 @@ body{
 }
 .brand-mark{
   width:38px;height:38px;
-  border-radius:9px;
-  background:var(--accent-grad);
-  color:var(--on-accent);
+  border-radius:var(--radius-sm);
+  background:var(--sci);
+  color:var(--on-sci);
   display:flex;align-items:center;justify-content:center;
   font-weight:700;
   font-size:11.5px;
@@ -170,23 +153,25 @@ body{
   font-size:14px;
   cursor:pointer;
 }
-.nav-btn:hover{background:var(--sidebar-hover);color:var(--text);}
-.nav-btn.active{background:var(--accent);color:var(--on-accent);font-weight:600;}
+.nav-btn:hover{background:var(--sidebar-hover);color:var(--sidebar-strong);}
+.nav-btn.active{background:var(--sci);color:var(--on-sci);font-weight:600;}
+.nav-btn.active[data-espace="perso"]{background:var(--perso);color:var(--on-perso);}
 .nav-group-label{
-  margin:14px 12px 2px;
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.5px;
+  margin:2px 0;
+  font-size:13.5px;
+  font-weight:600;
   color:var(--sidebar-label);
 }
 .nav-group-toggle{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  width:calc(100% - 24px);
+  width:100%;
+  gap:10px;
   background:none;
   border:none;
-  padding:0;
+  border-radius:var(--radius-sm);
+  padding:8px 12px;
   font-family:inherit;
   cursor:pointer;
   /* Les <button> centrent leur texte par défaut. Invisible tant qu'un libellé
@@ -194,7 +179,7 @@ body{
      apparaît alors centré, contrairement aux autres entrées du menu. */
   text-align:left;
 }
-.nav-group-toggle:hover{color:var(--text);}
+.nav-group-toggle:hover{background:var(--sidebar-hover);color:var(--sidebar-strong);}
 .nav-group-arrow{
   width:0;height:0;
   border-left:4px solid transparent;
@@ -204,7 +189,7 @@ body{
   flex-shrink:0;
 }
 .nav-group-toggle.collapsed .nav-group-arrow{transform:rotate(-90deg);}
-.nav-subgroup{display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+.nav-subgroup{display:flex;flex-direction:column;gap:2px;}
 .nav-subgroup.collapsed{display:none;}
 .nav-btn-sub{padding:8px 12px 8px 24px;font-size:13.5px;position:relative;}
 .nav-btn-sub::before{
@@ -224,11 +209,19 @@ body{
   background:none;border:none;color:var(--sidebar-text);
   font-size:12.5px;text-align:left;padding:6px 8px;cursor:pointer;border-radius:10px;
 }
-.link-btn:hover{background:var(--sidebar-hover);color:var(--text);}
+.link-btn:hover{background:var(--sidebar-hover);color:var(--sidebar-strong);}
+
+/* Sur ordinateur le menu reste en place et defile seul : il fallait remonter
+   toute la page pour changer de rubrique. */
+@media (min-width:881px){
+  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sidebar-rule) transparent;}
+  .sidebar > *{flex-shrink:0;}
+}
 
 /* Content */
 .content{
   flex:1;
+  min-width:0;
   padding:32px 40px;
   max-width:1180px;
 }
@@ -236,7 +229,7 @@ body{
 .view.active{display:block;}
 
 .view-header{margin-bottom:24px;position:relative;}
-.view-header h1{margin:0 0 4px;font-size:24px;}
+.view-header h1{margin:0 0 4px;font-size:25px;letter-spacing:-.015em;line-height:1.2;text-wrap:balance;}
 .view-header p{margin:0;color:var(--text-muted);font-size:14px;}
 .header-btn{position:absolute;top:0;right:0;}
 
@@ -244,7 +237,7 @@ body{
   display:grid;
   /* Cinq cartes desormais (la derniere affiche la date du jour) : elles sont
      donc un peu plus compactes que les quatre precedentes. */
-  grid-template-columns:repeat(5,1fr);
+  grid-template-columns:1.3fr .8fr .95fr 1.2fr 1.2fr;
   gap:12px;
   margin-bottom:24px;
 }
@@ -256,10 +249,10 @@ body{
   box-shadow:var(--shadow);
   display:flex;flex-direction:column;gap:4px;
 }
-.card-value{font-size:21px;font-weight:700;line-height:1.15;}
-.card-label{font-size:12px;color:var(--text-muted);}
+.card-value{font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
+.card-label{font-size:13px;color:var(--text-muted);}
 /* La date est un texte, pas un nombre : elle tient sur deux lignes au besoin. */
-.card-date .card-value{font-size:15.5px;line-height:1.3;}
+.card-date .card-value{font-size:17px;line-height:1.35;}
 
 .panel{
   background:var(--card-bg);
@@ -269,17 +262,17 @@ body{
   box-shadow:var(--shadow);
   margin-bottom:20px;
 }
-.panel h2{margin:0 0 16px;font-size:16px;}
+.panel h2{margin:0 0 16px;font-size:17px;letter-spacing:-.005em;}
 
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
 @media(max-width:980px){.grid-2{grid-template-columns:1fr;}}
 
 .field{margin-bottom:14px;}
-.field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:5px;}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:5px;}
 .field input, .field select, .field textarea{
   width:100%;
-  padding:9px 11px;
-  border:1px solid var(--border);
+  padding:9px 12px;
+  border:1px solid var(--border-field);
   border-radius:var(--radius-sm);
   font-size:14px;
   background:var(--surface-2);
@@ -287,7 +280,13 @@ body{
   font-family:inherit;
 }
 .field input:focus, .field select:focus, .field textarea:focus{
-  outline:none;border-color:var(--accent);
+  outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent);
+}
+::file-selector-button{
+  margin-right:12px;padding:5px 12px;
+  border:1px solid var(--border-field);border-radius:8px;
+  background:var(--card-bg);color:var(--text);
+  font:inherit;font-weight:600;cursor:pointer;
 }
 .doc-fields{border-top:1px dashed var(--border);padding-top:12px;margin-top:4px;}
 
@@ -300,8 +299,10 @@ body{
   font-size:14px;
   cursor:pointer;
   font-weight:600;
+  transition:background-color .15s ease, border-color .15s ease;
 }
-.btn:hover{border-color:var(--accent);}
+.btn:hover{border-color:var(--accent);background:var(--accent-soft);}
+.btn:active{border-color:var(--accent-dark);}
 .btn:disabled{opacity:.5;cursor:not-allowed;}
 .btn-primary{
   background:var(--accent-grad);
@@ -311,16 +312,24 @@ body{
 }
 .btn-primary:hover{background:var(--accent-dark);}
 .btn-danger{color:var(--danger);}
-.btn-sm{padding:6px 12px;font-size:12.5px;border-radius:10px;}
+.btn-sm{padding:6px 12px;font-size:13px;border-radius:9px;}
 
-.quick-actions{display:flex;gap:12px;flex-wrap:wrap;}
+.quick-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.quick-actions .btn[data-action]{display:inline-flex;align-items:center;justify-content:center;gap:9px;}
+.quick-actions .btn[data-action]:not(.btn-primary)::before{background:var(--accent);}
+.quick-actions [data-action="quick-quittance"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");}
+.quick-actions [data-action="envoi-quittances"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3L10 14M21 3l-7 18-4-7-7-4z'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-ebook"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 012-2h14v16H6a2 2 0 00-2 2z'/%3E%3Cpath d='M4 21h16'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-redaction-bail"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-edl"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 2h6v4H9zM9 13l2 2 4-4'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-locataire"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0116 0'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-bien"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10l8-7 8 7v10zM9 20v-6h6v6'/%3E%3C/svg%3E");}
 
-.table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
 .table th{
   text-align:left;
-  font-size:11.5px;
-  text-transform:uppercase;
-  letter-spacing:.4px;
+  font-size:13px;
+  font-weight:600;
   color:var(--text-muted);
   border-bottom:1px solid var(--border);
   padding:8px 10px;
@@ -332,10 +341,18 @@ body{
 }
 .table tbody tr:last-child td{border-bottom:none;}
 .table .actions-cell{display:flex;gap:6px;justify-content:flex-end;}
+/* En tableau, la cellule reste une cellule : en flex elle perdait la hauteur
+   de sa ligne et le filet de separation se brisait a droite. La presentation
+   en cartes (telephone) garde le flex ci-dessus. */
+@media (min-width:761px){
+  .table .actions-cell{display:table-cell;text-align:right;}
+  .table .actions-cell > * + *{margin-left:6px;}
+  .table .actions-cell > *{margin-top:2px;margin-bottom:2px;}
+}
 .table .empty-row td{color:var(--text-muted);text-align:center;padding:26px;}
 
 .badge{
-  display:inline-block;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600;
+  display:inline-block;padding:3px 10px;border-radius:var(--radius-pill);font-size:13px;font-weight:600;white-space:nowrap;
 }
 .badge-active{background:var(--ok-bg);color:var(--ok);}
 .badge-inactive{background:var(--neutral-bg);color:var(--neutral);}
@@ -351,7 +368,8 @@ body{
   padding:0;
 }
 .doc-empty{
-  color:var(--text-muted);
+  /* Pose sur le « papier » blanc, dans les deux themes. */
+  color:#53665f;
   font-size:13.5px;
   padding:40px;
   text-align:center;
@@ -424,20 +442,23 @@ body{
 .charges-annual-table{min-width:920px;}
 .charges-annual-table th, .charges-annual-table td{white-space:nowrap;}
 .charges-annual-table td.month-cell{text-align:right;font-variant-numeric:tabular-nums;}
-.charges-annual-table tr.charges-total-row td{font-weight:700;background:rgba(47,111,237,.06);}
+.charges-annual-table tr.charges-total-row td{font-weight:700;background:var(--accent-soft);}
+
+/* L'intensite de chaque case est posee en bleu par le JS (renderChargesAnnualTable).
+   On la garde, mais ramenee au vert de l'app et adoucie par un voile. */
+.charges-annual-table td.month-cell[style]{
+  background-image:linear-gradient(color-mix(in srgb, var(--card-bg) 62%, transparent) 0 0) !important;
+  filter:hue-rotate(-48deg);
+}
 
 .charge-total-cell{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:90px;}
 .mini-bar{width:100%;height:4px;border-radius:2px;background:var(--border);overflow:hidden;}
 .mini-bar-fill{height:100%;background:var(--accent);border-radius:2px;}
 
-.charges-note{font-size:12px;color:var(--text-muted);margin:12px 0 0;}
+.charges-note{font-size:13px;color:var(--text-muted);margin:12px 0 0;}
 
 .badge-facture{background:var(--accent-soft);color:var(--accent);}
 .badge-devis{background:var(--warn-bg);color:var(--warn);}
-@media (prefers-color-scheme: dark){
-  .badge-facture{background:var(--accent-soft);color:var(--accent);}
-  .badge-devis{background:#3a2a12;color:#f0ac5c;}
-}
 
 .file-link{font-size:12.5px;color:var(--accent);text-decoration:none;cursor:pointer;background:none;border:none;padding:0;font-weight:600;}
 .file-link:hover{text-decoration:underline;}
@@ -461,10 +482,6 @@ body{
 .doc-status-row{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;}
 .doc-status-ok{color:var(--ok);font-weight:600;}
 .doc-status-missing{color:var(--warn);font-weight:600;}
-@media (prefers-color-scheme: dark){
-  .doc-status-ok{color:#4fd487;}
-  .doc-status-missing{color:#f0ac5c;}
-}
 
 .toggle-group{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:16px;}
 .toggle-btn{
@@ -484,7 +501,7 @@ body{
   font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:10px;
   background:var(--border);color:var(--text);
 }
-.toggle-btn.active .groupe-compte{background:rgba(255,255,255,.28);color:var(--on-accent);}
+.toggle-btn.active .groupe-compte{background:rgba(0,0,0,.18);color:var(--on-accent);}
 @media(max-width:560px){
   .groupe-onglets{width:100%;}
   .groupe-onglets .toggle-btn{flex:1;justify-content:center;padding:10px 12px;font-size:13px;}
@@ -560,7 +577,7 @@ body{
 .lock-overlay{
   display:none;
   position:fixed;inset:0;z-index:1000;
-  background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+  background:var(--sidebar-bg);
   align-items:center;justify-content:center;
 }
 html.qf-locked .lock-overlay{display:flex;}
@@ -725,6 +742,7 @@ html.qf-locked .app{display:none;}
   cursor:pointer;
   font-weight:600;
 }
+.edl-photo-add-label{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h4l2-3h6l2 3h4v12H3z'/%3E%3Ccircle cx='12' cy='13.5' r='3.5'/%3E%3C/svg%3E");}
 .edl-photo-add-label:hover{border-color:var(--accent);color:var(--accent);}
 /* Une fois au moins une photo prise, le bouton passe en accentue : sur le
    terrain on verifie d'un coup d'oeil ce qui a deja ete photographie. */
@@ -842,6 +860,9 @@ img.edl-signature-canvas{object-fit:contain;cursor:default;border-style:solid;ba
     overflow-y:auto;
     box-shadow:0 0 0 rgba(0,0,0,0);
   }
+  /* Le bouton de menu reste pose en haut a gauche : il prend la place du logo. */
+  .sidebar .brand{padding:0 8px 24px 58px;min-height:42px;}
+  .sidebar .brand-mark{display:none;}
   .app.sidebar-open .sidebar{
     transform:translateX(0);
     box-shadow:8px 0 24px rgba(0,0,0,.25);
@@ -857,7 +878,7 @@ img.edl-signature-canvas{object-fit:contain;cursor:default;border-style:solid;ba
   .card-value{font-size:20px;}
 
   .panel{padding:16px;}
-  .view-header h1{font-size:20px;}
+  .view-header h1{font-size:23px;}
   .header-btn{position:static;display:block;margin-top:10px;}
 
   /* Empeche le zoom automatique de Safari iOS a la mise au point d'un champ
@@ -928,12 +949,6 @@ html.qf-pin-locked .app{display:none;}
 .paie-partiel{background:var(--warn-bg);color:var(--warn);}
 .paie-non{background:var(--bad-bg);color:var(--bad);}
 tr.ligne-impaye td{background:rgba(224,72,63,.05);}
-@media (prefers-color-scheme: dark){
-  .paie-ok{background:#123422;color:#4fd487;}
-  .paie-partiel{background:#3a2a12;color:#f0b45e;}
-  .paie-non{background:#3a1a1a;color:#f08a80;}
-  tr.ligne-impaye td{background:rgba(239,91,82,.08);}
-}
 
 /* Cases a cocher de l'etat des lieux sortant. */
 .edl-case{display:flex;align-items:flex-start;gap:8px;margin:6px 0;font-size:13.5px;line-height:1.45;cursor:pointer;}
@@ -967,9 +982,7 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
   }
   .table-cartes td::before{
     content:attr(data-label);
-    font-size:11.5px;
-    text-transform:uppercase;
-    letter-spacing:.4px;
+    font-size:13px;
     color:var(--text-muted);
     font-weight:600;
     text-align:left;
@@ -1005,13 +1018,13 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 
 .annonce-alerte{
   border-radius:var(--radius);padding:10px 14px;margin-bottom:12px;
-  border-left:4px solid var(--border);font-size:13px;line-height:1.5;
+  background:var(--neutral-bg);font-size:13.5px;line-height:1.5;
 }
 .annonce-alerte ul{margin:6px 0 0;padding-left:18px;}
 .annonce-alerte li{margin-bottom:3px;}
-.annonce-alerte-bloquant{border-left-color:var(--danger);background:rgba(224,72,63,.10);}
-.annonce-alerte-attention{border-left-color:#d98324;background:rgba(217,131,36,.10);}
-.annonce-alerte-ok{border-left-color:#2e9e5b;background:rgba(46,158,91,.10);}
+.annonce-alerte-bloquant{background:var(--bad-bg);color:var(--bad);}
+.annonce-alerte-attention{background:var(--warn-bg);color:var(--warn);}
+.annonce-alerte-ok{background:var(--ok-bg);color:var(--ok);}
 
 #annonce-resultat{
   width:100%;font-family:inherit;font-size:13px;line-height:1.55;
@@ -1023,7 +1036,7 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 #annonce-texte{width:100%;font-family:inherit;line-height:1.5;}
 
 .annonce-copie-retour{font-size:13px;}
-.annonce-copie-ok{color:#2e9e5b;}
+.annonce-copie-ok{color:var(--ok);}
 .annonce-copie-ko{color:var(--danger);}
 
 .annonce-photos{
@@ -1054,7 +1067,7 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 
 /* ---------- Candidatures ---------- */
 
-.candidature-active td{background:rgba(47,111,237,.08);}
+.candidature-active td{background:var(--accent-soft);}
 .candidature-alerte{color:var(--danger);font-weight:600;}
 
 .candidature-chiffres{
@@ -1149,7 +1162,7 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
     border:none;
     background:none;
     font-family:inherit;
-    font-size:10px;
+    font-size:11px;
     font-weight:600;
     line-height:1.15;
     text-align:center;
@@ -1258,7 +1271,7 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
   .edl-piece-jauge{height:3px;margin:0 -16px;background:var(--surface-2);}
   .edl-piece-jauge i{display:block;height:100%;width:0;background:var(--accent-grad);transition:width .2s ease;}
   /* Le bandeau flotte : sans cette reserve il recouvre le haut de la saisie. */
-  html.edl-terrain .content{padding-top:calc(132px + env(safe-area-inset-top));}
+  html.edl-terrain .content{padding-top:calc(160px + env(safe-area-inset-top));}
   html.edl-terrain:not([data-edl-etape="pieces"]) .content{padding-top:calc(118px + env(safe-area-inset-top));}
 
   /* Une seule etape a l'ecran. */
@@ -1509,27 +1522,59 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 #eq-combien .toggle-btn{min-width:56px;text-align:center;}
 
 /* ---------- Espace St Simon Perso ---------- */
-.nav-perso-titre{padding:10px 12px 4px 24px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;}
-.espace-banner{display:none;margin:0 0 16px;padding:8px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:13.5px;}
+.espace-banner{display:none;margin:0 0 16px;padding:8px 14px;border-radius:var(--radius-sm);background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:13.5px;}
 .espace-perso .espace-banner{display:block;}
-/* Entrée perso au même format que « Tableau de bord SCI », précédée d'un
-   séparateur ; ses sous-menus ne s'affichent que dans l'espace perso. */
-.nav-perso-entree{margin-top:14px;position:relative;}
-.nav-perso-entree::before{content:"";position:absolute;left:0;right:0;top:-8px;border-top:1px solid var(--sidebar-rule);}
-
 /* Les deux tableaux de bord (SCI et St Simon Perso) servent de grands titres
-   du menu : plus gros, en majuscules, sur un fond teinté avec une barre de
-   couleur, pour être repérés au premier coup d'oeil. */
-.nav-btn.nav-espace-titre{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:13px 14px 13px 16px;border-radius:10px;border-left:5px solid var(--accent);background:var(--accent-soft);color:var(--sidebar-strong);margin-bottom:6px;}
-.nav-btn.nav-perso-entree{border-left-color:var(--warn);background:var(--warn-bg);}
-.nav-btn.nav-espace-titre.active{background:var(--accent-grad);color:var(--on-accent);}
-.nav-btn.nav-perso-entree.active{background:var(--warn);color:#fff;}
+   du menu : encadres, avec un repere de couleur, et en couleur pleine quand
+   leur page est ouverte. Les sous-menus perso ne s'affichent que dans
+   l'espace perso. */
+.nav-btn.nav-espace-titre{
+  display:flex;align-items:center;gap:11px;
+  padding:13px 12px;margin-bottom:6px;
+  border:1px solid var(--sidebar-rule);
+  background:var(--sidebar-hover);
+  color:var(--sidebar-strong);
+  font-size:15px;font-weight:700;line-height:1.25;
+}
+.nav-btn.nav-espace-titre::before{
+  content:"";flex:none;width:11px;height:11px;border-radius:3px;background:var(--sci);
+}
+.nav-btn.nav-espace-titre.active{background:var(--sci);border-color:transparent;color:var(--on-sci);}
+.nav-btn.nav-espace-titre.active::before{background:currentColor;}
+.nav-btn.nav-perso-entree{margin-top:14px;}
+.nav-btn.nav-perso-entree::before{background:var(--perso);}
+.nav-btn.nav-perso-entree.active{background:var(--perso);color:var(--on-perso);}
+
+/* Icones du menu : dessinees en masque, elles prennent la couleur du texte.
+   Rattachees a data-view, elles n'ajoutent rien au HTML. */
+.nav-btn[data-view="ebook"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 012-2h14v16H6a2 2 0 00-2 2z'/%3E%3Cpath d='M4 21h16'/%3E%3C/svg%3E");}
+.nav-btn[data-view="generer"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h8l4 4v16H6z'/%3E%3Cpath d='M14 2v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E");}
+.nav-btn[data-view="redaction-bail"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");}
+.nav-btn[data-view="edl-redaction"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 2h6v4H9zM9 13l2 2 4-4'/%3E%3C/svg%3E");}
+.nav-btn[data-view="locataires"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0116 0'/%3E%3C/svg%3E");}
+.nav-btn[data-view="anciens-locataires"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v5H3zM5 9v11h14V9M10 13h4'/%3E%3C/svg%3E");}
+.nav-btn[data-view="biens"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10l8-7 8 7v10zM9 20v-6h6v6'/%3E%3C/svg%3E");}
+.nav-btn[data-view="historique"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");}
+.nav-btn[data-view="parametres"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V5h10v16M14 10h6v11M7 9h4M7 13h4M2 21h20'/%3E%3C/svg%3E");}
+.nav-btn[data-view="charges-teom"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14l-1 14H6zM3 7h18M9 7V4h6v3M10 11v6M14 11v6'/%3E%3C/svg%3E");}
+.nav > .nav-btn:not(.nav-espace-titre),
+#nav-subgroup-perso > .nav-btn{display:flex;align-items:center;gap:11px;padding:9px 12px;font-size:14px;}
+.nav > .nav-btn:not(.nav-espace-titre)::before,
+#nav-subgroup-perso > .nav-btn::before,
+.quick-actions .btn[data-action]::before,
+.edl-photo-add-label::before{
+  content:"";position:static;transform:none;flex:none;
+  width:18px;height:18px;border-radius:0;opacity:1;background:currentColor;
+  -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;
+}
 
 /* Groupes repliables à l'intérieur de l'espace perso. */
-.nav-perso-sousgroupe{padding-left:24px;}
-#nav-subgroup-perso .nav-subgroup .nav-btn-sub{padding-left:36px;}
 
 /* Rappel de sauvegarde mensuelle sur le tableau de bord. */
-.rappel-export{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:14px;}
+.rappel-export{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px;padding:12px 16px;border-radius:var(--radius);background:var(--warn-bg);color:var(--warn);font-weight:600;font-size:14px;}
 .rappel-export[hidden]{display:none;}
 .rappel-export span{flex:1 1 260px;}
+
+@media (prefers-reduced-motion: reduce){
+  .btn, .sidebar, .nav-group-arrow, .edl-vetuste-chip, .annonce-repliable > summary::after{transition:none !important;}
+}
