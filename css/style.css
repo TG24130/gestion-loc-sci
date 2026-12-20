@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Direction visuelle « Menu foncé » (décembre 2026) : menu vert très sombre,
-   contenu clair, SCI en vert et St Simon Perso en ambre. Maquettes :
+   contenu clair avec tuiles et boutons lavande, SCI en vert et St Simon
+   Perso en ambre. Maquettes :
    ../maquettes/ (hors dépôt).
    L'application reste TOUJOURS claire, meme si l'appareil est en mode sombre :
    choix de Thierry, et le fond clair est plus lisible en plein soleil.
@@ -14,10 +15,10 @@
 :root{
   /* « only » interdit aussi a Android/Chrome d'assombrir la page d'office. */
   color-scheme:only light;
-  --bg:#eff3f2;
+  --bg:#f3f2f8;
   --card-bg:#ffffff;
   /* Fond creux : champs de saisie, zones inertes posees sur une carte. */
-  --surface-2:#f1f5f4;
+  --surface-2:#f1eefb;
 
   --sidebar-bg:#0f2b27;
   --sidebar-text:#b9d0ca;
@@ -25,6 +26,9 @@
   --sidebar-label:#95b1aa;
   --sidebar-hover:rgba(255,255,255,.07);
   --sidebar-rule:#1f423c;
+  --sidebar-icon:#c8bcf6;
+  --sidebar-group:#33334f;
+  --sidebar-group-text:#e6e0fb;
   /* Les deux espaces : fond de l'entree active, et encre posee dessus. */
   --sci:#2fcdb9;     --on-sci:#06241f;
   --perso:#f5b553;   --on-perso:#2b1a02;
@@ -36,12 +40,21 @@
   --accent-glow:none;
   --on-accent:#ffffff;
 
-  --text:#10211e;
-  --text-muted:#53665f;
-  --border:#dae3e0;
+  --text:#1b1a2b;
+  --text-muted:#524b6b;
+  --border:#dcd8ea;
   /* Contour des champs : plus soutenu, il delimite une zone de saisie. */
-  --border-field:#b4c3be;
+  --border-field:#9a8cd2;
   --danger:#b3372f;
+
+  /* Lavande : tuiles, boutons, choix et sous-menus. Les grandes fenetres
+     (.panel) restent blanches, pour que ces elements ressortent dessus. */
+  --tile:#cfc6ef;
+  --tile-hover:#bfb3e8;
+  --tile-soft:#e9e5f7;
+  --tile-line:#a697dc;
+  --tile-text:#1f1a33;
+  --tile-muted:#403961;
 
   --radius:16px;
   --radius-sm:11px;
@@ -54,7 +67,7 @@
   --ok:#17694a;      --ok-bg:#e2f2ea;
   --warn:#84500f;    --warn-bg:#fbf0dc;
   --bad:#a5322a;     --bad-bg:#fbe9e7;
-  --neutral:#53665f; --neutral-bg:#e6edeb;
+  --neutral:#524b6b; --neutral-bg:#e6e2f3;
 }
 
 *{box-sizing:border-box;}
@@ -128,7 +141,7 @@ button, input, select, textarea{font-family:inherit;}
   margin:2px 0;
   font-size:13.5px;
   font-weight:600;
-  color:var(--sidebar-label);
+  color:var(--sidebar-group-text);
 }
 .nav-group-toggle{
   display:flex;
@@ -136,10 +149,10 @@ button, input, select, textarea{font-family:inherit;}
   justify-content:space-between;
   width:100%;
   gap:10px;
-  background:none;
+  background:var(--sidebar-group);
   border:none;
   border-radius:var(--radius-sm);
-  padding:8px 12px;
+  padding:9px 12px;
   font-family:inherit;
   cursor:pointer;
   /* Les <button> centrent leur texte par défaut. Invisible tant qu'un libellé
@@ -147,7 +160,7 @@ button, input, select, textarea{font-family:inherit;}
      apparaît alors centré, contrairement aux autres entrées du menu. */
   text-align:left;
 }
-.nav-group-toggle:hover{background:var(--sidebar-hover);color:var(--sidebar-strong);}
+.nav-group-toggle:hover{background:#43436a;color:var(--sidebar-strong);}
 .nav-group-arrow{
   width:7px;height:7px;margin-right:3px;
   border:solid currentColor;border-width:0 1.8px 1.8px 0;
@@ -209,15 +222,16 @@ button, input, select, textarea{font-family:inherit;}
   margin-bottom:24px;
 }
 .card{
-  background:var(--card-bg);
-  border:1px solid var(--card-border);
+  background:var(--tile);
+  color:var(--tile-text);
+  border:1px solid var(--tile-line);
   border-radius:var(--radius);
   padding:15px 16px;
   box-shadow:var(--shadow);
   display:flex;flex-direction:column;gap:4px;
 }
 .card-value{font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
-.card-label{font-size:13px;color:var(--text-muted);}
+.card-label{font-size:13px;color:var(--tile-muted);}
 /* La date est un texte, pas un nombre : elle tient sur deux lignes au besoin. */
 .card-date .card-value{font-size:16.5px;line-height:1.35;}
 
@@ -251,8 +265,8 @@ button, input, select, textarea{font-family:inherit;}
 }
 ::file-selector-button{
   margin-right:12px;padding:5px 12px;
-  border:1px solid var(--border-field);border-radius:8px;
-  background:var(--card-bg);color:var(--text);
+  border:1px solid var(--tile-line);border-radius:8px;
+  background:var(--tile);color:var(--tile-text);
   font:inherit;font-weight:600;cursor:pointer;
 }
 .doc-fields{border-top:1px dashed var(--border);padding-top:12px;margin-top:4px;}
@@ -260,16 +274,16 @@ button, input, select, textarea{font-family:inherit;}
 .btn{
   padding:10px 16px;
   border-radius:var(--radius-sm);
-  border:1px solid var(--border);
-  background:var(--card-bg);
-  color:var(--text);
+  border:1px solid var(--tile-line);
+  background:var(--tile);
+  color:var(--tile-text);
   font-size:14px;
   cursor:pointer;
   font-weight:600;
   transition:background-color .15s ease, border-color .15s ease;
 }
-.btn:hover{border-color:var(--accent);background:var(--accent-soft);}
-.btn:active{border-color:var(--accent-dark);}
+.btn:hover{background:var(--tile-hover);}
+.btn:active{border-color:var(--tile-text);}
 .btn:disabled{opacity:.5;cursor:not-allowed;}
 .btn-primary{
   background:var(--accent-grad);
@@ -278,19 +292,21 @@ button, input, select, textarea{font-family:inherit;}
   box-shadow:var(--accent-glow);
 }
 .btn-primary:hover{background:var(--accent-dark);}
-.btn-danger{color:var(--danger);}
+/* Supprimer : rose pale, pour ne pas se confondre avec les autres boutons. */
+.btn-danger{color:var(--bad);background:var(--bad-bg);border-color:#e3aaa4;}
+.btn-danger:hover{background:#f6d6d2;}
 .btn-sm{padding:6px 12px;font-size:13px;border-radius:9px;}
 
 .quick-actions{display:flex;gap:10px;flex-wrap:wrap;}
 .quick-actions .btn[data-action]{display:inline-flex;align-items:center;justify-content:center;gap:9px;}
-.quick-actions .btn[data-action]:not(.btn-primary)::before{background:var(--accent);}
-.quick-actions [data-action="quick-quittance"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");}
-.quick-actions [data-action="envoi-quittances"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3L10 14M21 3l-7 18-4-7-7-4z'/%3E%3C/svg%3E");}
-.quick-actions [data-action="quick-ebook"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 012-2h14v16H6a2 2 0 00-2 2z'/%3E%3Cpath d='M4 21h16'/%3E%3C/svg%3E");}
-.quick-actions [data-action="quick-redaction-bail"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");}
-.quick-actions [data-action="quick-edl"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 2h6v4H9zM9 13l2 2 4-4'/%3E%3C/svg%3E");}
-.quick-actions [data-action="quick-locataire"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0116 0'/%3E%3C/svg%3E");}
-.quick-actions [data-action="quick-bien"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10l8-7 8 7v10zM9 20v-6h6v6'/%3E%3C/svg%3E");}
+.quick-actions .btn[data-action]:not(.btn-primary)::before{background:var(--accent-dark);}
+.quick-actions [data-action="quick-quittance"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");}
+.quick-actions [data-action="envoi-quittances"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3L10 14M21 3l-7 18-4-7-7-4z'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-ebook"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 012-2h14v16H6a2 2 0 00-2 2z'/%3E%3Cpath d='M4 21h16'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-redaction-bail"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-edl"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 2h6v4H9zM9 13l2 2 4-4'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-locataire"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0116 0'/%3E%3C/svg%3E");}
+.quick-actions [data-action="quick-bien"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10l8-7 8 7v10zM9 20v-6h6v6'/%3E%3C/svg%3E");}
 
 .table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
 .table th{
@@ -409,13 +425,13 @@ button, input, select, textarea{font-family:inherit;}
 .charges-annual-table{min-width:920px;}
 .charges-annual-table th, .charges-annual-table td{white-space:nowrap;}
 .charges-annual-table td.month-cell{text-align:right;font-variant-numeric:tabular-nums;}
-.charges-annual-table tr.charges-total-row td{font-weight:700;background:var(--accent-soft);}
+.charges-annual-table tr.charges-total-row td{font-weight:700;background:var(--tile-soft);}
 
 /* L'intensite de chaque case est posee en bleu par le JS (renderChargesAnnualTable).
-   On la garde, mais ramenee au vert de l'app et adoucie par un voile. */
+   On la garde, mais ramenee a la lavande et adoucie par un voile. */
 .charges-annual-table td.month-cell[style]{
   background-image:linear-gradient(color-mix(in srgb, var(--card-bg) 62%, transparent) 0 0) !important;
-  filter:hue-rotate(-48deg);
+  filter:hue-rotate(32deg);
 }
 
 .charge-total-cell{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:90px;}
@@ -450,12 +466,12 @@ button, input, select, textarea{font-family:inherit;}
 .doc-status-ok{color:var(--ok);font-weight:600;}
 .doc-status-missing{color:var(--warn);font-weight:600;}
 
-.toggle-group{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:16px;}
+.toggle-group{display:inline-flex;border:1px solid var(--tile-line);border-radius:8px;overflow:hidden;margin-bottom:16px;}
 .toggle-btn{
-  background:var(--card-bg);border:none;color:var(--text);
+  background:var(--tile-soft);border:none;color:var(--tile-text);
   padding:8px 18px;font-size:13.5px;font-weight:600;cursor:pointer;
 }
-.toggle-btn + .toggle-btn{border-left:1px solid var(--border);}
+.toggle-btn + .toggle-btn{border-left:1px solid var(--tile-line);}
 .toggle-btn.active{background:var(--accent);color:var(--on-accent);}
 
 /* Onglets de groupe des écrans Publication, Candidatures et Visites */
@@ -466,7 +482,7 @@ button, input, select, textarea{font-family:inherit;}
 .groupe-onglets .toggle-btn{padding:10px 22px;display:flex;align-items:center;gap:8px;}
 .groupe-compte{
   font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:10px;
-  background:var(--border);color:var(--text);
+  background:var(--tile);color:var(--tile-text);
 }
 .toggle-btn.active .groupe-compte{background:rgba(0,0,0,.18);color:var(--on-accent);}
 @media(max-width:560px){
@@ -514,12 +530,12 @@ button, input, select, textarea{font-family:inherit;}
   font-size:11.5px;
   padding:4px 10px;
   border-radius:20px;
-  background:var(--bg);
-  border:1px solid var(--border);
-  color:var(--text-muted);
+  background:var(--tile-soft);
+  border:1px solid var(--tile-line);
+  color:var(--tile-text);
   cursor:pointer;
 }
-.field-chip:hover{border-color:var(--accent);color:var(--accent);}
+.field-chip:hover{background:var(--tile);}
 
 /* Avenant : lignes de charges éditables */
 .avenant-charge-row{
@@ -656,10 +672,10 @@ html.qf-locked .app{display:none;}
 .edl-vetuste-chip{
   min-height:46px;
   padding:6px 4px;
-  border:1px solid var(--border);
+  border:1px solid var(--tile-line);
   border-radius:var(--radius-sm);
-  background:transparent;
-  color:var(--text-muted);
+  background:var(--card-bg);
+  color:var(--tile-muted);
   font-family:inherit;
   font-size:13px;
   font-weight:600;
@@ -712,15 +728,16 @@ html.qf-locked .app{display:none;}
   gap:8px;
   min-height:46px;
   padding:6px 14px;
-  border:1px solid var(--border);
+  border:1px solid var(--tile-line);
+  background:var(--tile);
   border-radius:var(--radius-sm);
   font-size:13.5px;
-  color:var(--text);
+  color:var(--tile-text);
   cursor:pointer;
   font-weight:600;
 }
-.edl-photo-add-label{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h4l2-3h6l2 3h4v12H3z'/%3E%3Ccircle cx='12' cy='13.5' r='3.5'/%3E%3C/svg%3E");}
-.edl-photo-add-label:hover{border-color:var(--accent);color:var(--accent);}
+.edl-photo-add-label{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h4l2-3h6l2 3h4v12H3z'/%3E%3Ccircle cx='12' cy='13.5' r='3.5'/%3E%3C/svg%3E");}
+.edl-photo-add-label:hover{background:var(--tile-hover);}
 /* Une fois au moins une photo prise, le bouton passe en accentue : sur le
    terrain on verifie d'un coup d'oeil ce qui a deja ete photographie. */
 .edl-photo-add-label.a-des-photos{
@@ -1047,7 +1064,7 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 
 /* ---------- Candidatures ---------- */
 
-.candidature-active td{background:var(--accent-soft);}
+.candidature-active td{background:var(--tile-soft);}
 .candidature-alerte{color:var(--danger);font-weight:600;}
 
 .candidature-chiffres{
@@ -1217,8 +1234,8 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
     border:none;
     min-height:40px;
     border-radius:var(--radius-sm);
-    background:var(--neutral-bg);
-    color:var(--text-muted);
+    background:var(--tile);
+    color:var(--tile-muted);
     font-family:inherit;
     font-size:12px;
     font-weight:700;
@@ -1276,10 +1293,10 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
     min-height:48px;
     margin-bottom:14px;
     padding:12px;
-    border:1px dashed var(--border);
-    border-radius:var(--radius);
-    background:var(--accent-soft);
-    color:var(--accent);
+    border:1px solid var(--tile-line);
+    border-radius:var(--radius-sm);
+    background:var(--tile-soft);
+    color:var(--tile-text);
     font-family:inherit;
     font-size:13.5px;
     font-weight:700;
@@ -1305,10 +1322,10 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
   .edl-nav-piece{
     min-height:52px;
     padding:0 17px;
-    border:1px solid var(--border);
+    border:1px solid var(--tile-line);
     border-radius:17px;
-    background:transparent;
-    color:var(--text-muted);
+    background:var(--tile);
+    color:var(--tile-text);
     font-family:inherit;
     font-size:15px;
     font-weight:700;
@@ -1467,11 +1484,8 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
   align-items:center;
   justify-content:center;
   text-decoration:none;
-  color:var(--accent);
-  border-color:var(--accent);
   white-space:nowrap;
 }
-.btn-contact:hover{background:var(--accent-soft);}
 .cellule-contact{white-space:nowrap;}
 
 @media (max-width:880px){
@@ -1523,6 +1537,15 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 .nav-btn.nav-espace-titre.active{background:var(--sci);border-color:transparent;color:var(--on-sci);}
 .nav-btn.nav-espace-titre.active::before{background:currentColor;}
 .nav-btn.nav-perso-entree{margin-top:14px;}
+/* Entrees des groupes depliables : etiquettes lavande, decalees. */
+.nav-subgroup:not(#nav-subgroup-perso) .nav-btn-sub{
+  margin:1px 0 2px 12px;padding:8px 12px;
+  background:var(--tile);color:var(--tile-text);font-weight:600;
+}
+.nav-subgroup:not(#nav-subgroup-perso) .nav-btn-sub::before{content:none;}
+.nav-subgroup:not(#nav-subgroup-perso) .nav-btn-sub:hover{background:var(--tile-hover);color:var(--tile-text);}
+.nav-subgroup:not(#nav-subgroup-perso) .nav-btn-sub.active{background:var(--sci);color:var(--on-sci);}
+.nav-subgroup:not(#nav-subgroup-perso) .nav-btn-sub.active[data-espace="perso"]{background:var(--perso);color:var(--on-perso);}
 /* Filet entre les rubriques courantes et les groupes repliables. */
 .nav > .nav-btn[data-view="parametres"]{margin-bottom:17px;position:relative;}
 .nav > .nav-btn[data-view="parametres"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-9px;height:1px;background:var(--sidebar-rule);}
@@ -1531,16 +1554,16 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
 
 /* Icones du menu : dessinees en masque, elles prennent la couleur du texte.
    Rattachees a data-view, elles n'ajoutent rien au HTML. */
-.nav-btn[data-view="ebook"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 012-2h14v16H6a2 2 0 00-2 2z'/%3E%3Cpath d='M4 21h16'/%3E%3C/svg%3E");}
-.nav-btn[data-view="generer"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h8l4 4v16H6z'/%3E%3Cpath d='M14 2v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E");}
-.nav-btn[data-view="redaction-bail"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");}
-.nav-btn[data-view="edl-redaction"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 2h6v4H9zM9 13l2 2 4-4'/%3E%3C/svg%3E");}
-.nav-btn[data-view="locataires"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0116 0'/%3E%3C/svg%3E");}
-.nav-btn[data-view="anciens-locataires"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v5H3zM5 9v11h14V9M10 13h4'/%3E%3C/svg%3E");}
-.nav-btn[data-view="biens"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10l8-7 8 7v10zM9 20v-6h6v6'/%3E%3C/svg%3E");}
-.nav-btn[data-view="historique"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");}
-.nav-btn[data-view="parametres"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V5h10v16M14 10h6v11M7 9h4M7 13h4M2 21h20'/%3E%3C/svg%3E");}
-.nav-btn[data-view="charges-teom"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14l-1 14H6zM3 7h18M9 7V4h6v3M10 11v6M14 11v6'/%3E%3C/svg%3E");}
+.nav-btn[data-view="ebook"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 012-2h14v16H6a2 2 0 00-2 2z'/%3E%3Cpath d='M4 21h16'/%3E%3C/svg%3E");}
+.nav-btn[data-view="generer"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h8l4 4v16H6z'/%3E%3Cpath d='M14 2v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E");}
+.nav-btn[data-view="redaction-bail"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E");}
+.nav-btn[data-view="edl-redaction"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 2h6v4H9zM9 13l2 2 4-4'/%3E%3C/svg%3E");}
+.nav-btn[data-view="locataires"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0116 0'/%3E%3C/svg%3E");}
+.nav-btn[data-view="anciens-locataires"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v5H3zM5 9v11h14V9M10 13h4'/%3E%3C/svg%3E");}
+.nav-btn[data-view="biens"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10l8-7 8 7v10zM9 20v-6h6v6'/%3E%3C/svg%3E");}
+.nav-btn[data-view="historique"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");}
+.nav-btn[data-view="parametres"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V5h10v16M14 10h6v11M7 9h4M7 13h4M2 21h20'/%3E%3C/svg%3E");}
+.nav-btn[data-view="charges-teom"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14l-1 14H6zM3 7h18M9 7V4h6v3M10 11v6M14 11v6'/%3E%3C/svg%3E");}
 .nav > .nav-btn:not(.nav-espace-titre),
 #nav-subgroup-perso > .nav-btn{display:flex;align-items:center;gap:11px;padding:9px 12px;font-size:14px;}
 .nav > .nav-btn:not(.nav-espace-titre)::before,
@@ -1551,6 +1574,8 @@ tr.ligne-impaye td{background:rgba(224,72,63,.05);}
   width:18px;height:18px;border-radius:0;opacity:1;background:currentColor;
   -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;
 }
+.nav > .nav-btn:not(.nav-espace-titre):not(.active)::before,
+#nav-subgroup-perso > .nav-btn:not(.active)::before{background:var(--sidebar-icon);}
 
 /* Groupes repliables à l'intérieur de l'espace perso. */
 

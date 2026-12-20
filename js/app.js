@@ -5101,6 +5101,8 @@
 
     if (edlEtape === 'pieces' && pieces.length) {
       precedent.disabled = iEtape === 0 && edlPieceIndex === 0;
+      // Au retour de « Signature » (derniere etape), le bouton restait bloque.
+      suivant.disabled = false;
       const derniere = edlPieceIndex >= pieces.length - 1;
       suivant.textContent = derniere
         ? 'Terminer les pièces — Clés'
