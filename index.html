@@ -9,7 +9,7 @@
      meme si l'appareil est en mode sombre. -->
 <meta name="theme-color" content="#f3f2f8">
 <meta name="color-scheme" content="only light">
-<link rel="manifest" href="manifest.json?v=2026122003">
+<link rel="manifest" href="manifest.json?v=2026123101">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,10 +17,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Gestion Loc SCI">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=2026122003">
-<script type="module" src="js/firebaseAuth.js?v=2026122003"></script>
-<script type="module" src="js/firestoreSync.js?v=2026122003"></script>
-<script type="module" src="js/firebaseStorageSync.js?v=2026122003"></script>
+<link rel="stylesheet" href="css/style.css?v=2026123101">
+<script type="module" src="js/firebaseAuth.js?v=2026123101"></script>
+<script type="module" src="js/firestoreSync.js?v=2026123101"></script>
+<script type="module" src="js/firebaseStorageSync.js?v=2026123101"></script>
 </head>
 <body>
 
@@ -256,6 +256,7 @@
           <tbody></tbody>
         </table>
       </div>
+      <p class="charges-note" id="mj-note" hidden></p>
     </section>
 
     <!-- E-BOOK DU LOCATAIRE -->
@@ -1042,6 +1043,33 @@
       </div>
 
       <div class="panel">
+        <h2>Synchro Ma Journée : <span id="mj-etat">non connectée</span></h2>
+        <p class="charges-note" style="margin:0 0 14px;">
+          Envoie les totaux du mois (SCI et St Simon Perso) vers votre tableau de bord « Ma Journée ». Aucun nom de locataire n'est transmis.
+          Connectez-vous une seule fois avec le compte de My To do.
+        </p>
+        <form id="mj-form">
+          <div class="grid-2">
+            <div class="field">
+              <label for="mj-email">E-mail du compte My To do</label>
+              <input type="email" id="mj-email" autocomplete="username" required>
+            </div>
+            <div class="field">
+              <label for="mj-passe">Mot de passe My To do</label>
+              <input type="password" id="mj-passe" autocomplete="current-password" required>
+            </div>
+          </div>
+          <div class="preview-actions">
+            <button type="submit" class="btn btn-primary" id="mj-connexion">Se connecter</button>
+          </div>
+        </form>
+        <div class="preview-actions">
+          <button type="button" class="btn btn-danger" id="mj-deconnexion" hidden>Déconnecter la synchro</button>
+        </div>
+        <p class="charges-note" id="mj-message" style="margin:10px 0 0;"></p>
+      </div>
+
+      <div class="panel">
         <h2>Code d'accès à l'ouverture</h2>
         <p class="charges-note" style="margin:0 0 14px;">
           Demandé à chaque ouverture de l'application, en plus de la connexion.
@@ -1540,15 +1568,17 @@
 
 <script src="js/vendor/jspdf.umd.min.js"></script>
 <script src="js/vendor/jszip.min.js"></script>
-<script src="js/numberToWords.js?v=2026122003"></script>
-<script src="js/storage.js?v=2026122003"></script>
-<script src="js/filesDb.js?v=2026122003"></script>
-<script src="js/documents.js?v=2026122003"></script>
-<script src="js/pdfBuilder.js?v=2026122003"></script>
-<script src="js/richTextPdf.js?v=2026122003"></script>
-<script src="js/edlPdf.js?v=2026122003"></script>
-<script src="js/annonce.js?v=2026122003"></script>
-<script src="js/candidature.js?v=2026122003"></script>
-<script src="js/app.js?v=2026122003"></script>
+<script src="js/numberToWords.js?v=2026123101"></script>
+<script src="js/storage.js?v=2026123101"></script>
+<script src="js/filesDb.js?v=2026123101"></script>
+<script src="js/documents.js?v=2026123101"></script>
+<script src="js/pdfBuilder.js?v=2026123101"></script>
+<script src="js/richTextPdf.js?v=2026123101"></script>
+<script src="js/edlPdf.js?v=2026123101"></script>
+<script src="js/annonce.js?v=2026123101"></script>
+<script src="js/candidature.js?v=2026123101"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/maJournee.js?v=2026123101"></script>
+<script src="js/app.js?v=2026123101"></script>
 </body>
 </html>

@@ -46,6 +46,8 @@ export const IS_TEST_ENV = !(
   location.hostname === 'tg24130.github.io'
   && location.pathname.startsWith('/gestion-loc-sci/')
 );
+// Lu par js/maJournee.js (script classique, qui ne peut pas importer ce module).
+window.QF_TEST_ENV = IS_TEST_ENV;
 const firebaseConfig = IS_TEST_ENV ? TEST_CONFIG : PROD_CONFIG;
 
 export const firebaseApp = initializeApp(firebaseConfig);

@@ -595,16 +595,10 @@
   }
   byId('rappel-export-btn').addEventListener('click', () => byId('btn-export').click());
 
-  function renderDashboard() {
-    renderRappelExport();
-    // Les elements du mode d'essai ("Tester avec un exemple") ne doivent jamais
-    // fausser les chiffres reels ni le suivi des paiements.
-    byId('stat-biens').textContent = data.biens.filter((b) => !b.isTest).length;
-    byId('stat-locataires').textContent =
-      data.locataires.filter((l) => l.actif !== false && !l.isTest).length;
-
-    const now = new Date();
-    const ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  // Chiffres du tableau de bord pour le mois `ym`. `source` est la vue d'un
+  // espace (SCI ou St Simon Perso) : l'écran et la synchro « Ma Journée »
+  // passent tous deux par ici, et affichent donc les mêmes totaux.
+  function calculerTotauxMois(source, ym) {
     // Une quittance régularise (annule) les reçus partiels émis pour le même
     // terme : les compter tous les deux surévaluerait le mois une fois le
     // solde régularisé. On ne retient les reçus partiels d'un couple
@@ -620,7 +614,7 @@
       d.periode,
     ].join('|');
     const parCouple = new Map();
-    data.documents
+    source.documents
       .filter((d) => d.periode === ym && (d.type === 'quittance' || d.type === 'recu-partiel'))
       .forEach((d) => {
         const cle = cleCouple(d);
@@ -652,7 +646,6 @@
         moisTotal += groupe.partiels.reduce((sum, d) => sum + (Number(d.montant) || 0), 0);
       }
     });
-    byId('stat-mois').textContent = euros(moisTotal);
     // Documents emis CE MOIS-CI, et non le cumul depuis toujours : le suivi
     // utile est ce qui a ete traite dans le mois. Les fiches anciennes n'ont
     // pas toujours de createdAt, d'ou le repli sur dateLabel (jj/mm/aaaa).
@@ -664,14 +657,103 @@
       const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d.dateLabel || ''));
       return m ? m[3] + '-' + m[2] : '';
     };
-    byId('stat-docs').textContent = data.documents.filter((d) => moisDEmission(d) === ym).length;
+    // Les elements du mode d'essai ("Tester avec un exemple") ne doivent jamais
+    // fausser les chiffres reels ni le suivi des paiements.
+    const actifs = source.locataires.filter((l) => l.actif !== false && !l.isTest);
+    const etats = actifs.map((l) => etatPaiement(l, ym, source));
+    return {
+      biens: source.biens.filter((b) => !b.isTest).length,
+      locatairesActifs: actifs.length,
+      encaisse: moisTotal,
+      documentsEmis: source.documents.filter((d) => moisDEmission(d) === ym).length,
+      regles: etats.filter((e) => e === 'paye').length,
+      attendus: etats.filter((e) => e !== 'nondu' && e !== 'horssuivi').length,
+    };
+  }
+
+  function renderDashboard() {
+    renderRappelExport();
+    const totaux = calculerTotauxMois(data, moisCourantISO());
+    byId('stat-biens').textContent = totaux.biens;
+    byId('stat-locataires').textContent = totaux.locatairesActifs;
+    byId('stat-mois').textContent = euros(totaux.encaisse);
+    byId('stat-docs').textContent = totaux.documentsEmis;
     // 5e carte : la date du jour, au format « Lundi 10 août ».
     const aujourdHui = new Date().toLocaleDateString('fr-FR',
       { weekday: 'long', day: 'numeric', month: 'long' });
     byId('stat-date').textContent = aujourdHui.charAt(0).toUpperCase() + aujourdHui.slice(1);
 
     renderSuiviPaiements();
+    syncMaJournee();
   }
+
+  // ---------- Synchro « Ma Journée » (js/maJournee.js) ----------
+  // Appelée à chaque rendu du tableau de bord, donc aussi après l'émission ou
+  // la suppression d'une quittance ou d'un document, qui le redessinent.
+  // Un loyer est « réglé » quand sa quittance existe : il n'y a pas d'autre
+  // marquage à surveiller.
+  function syncMaJournee() {
+    try {
+      // Avant la réception du cloud, la copie locale peut être périmée : elle
+      // écraserait les bons chiffres envoyés par un autre appareil.
+      if (!donneesCloudRecues || !window.QfMaJournee) return;
+      if (!window.QfAuth || !window.QfAuth.currentUser) return;
+      const ym = moisCourantISO();
+      const lignes = [['sci', 'sci'], ['stsimon', 'perso']].map(([entite, espace]) => {
+        // L'espace affiché est lu dans `data`, l'autre dans `full`.
+        const source = {};
+        ['biens', 'locataires', 'documents'].forEach((k) => {
+          source[k] = espace === espaceCourant ? data[k]
+            : (full[k] || []).filter((r) => dansEspace(r, espace));
+        });
+        const t = calculerTotauxMois(source, ym);
+        return {
+          entite,
+          releve: todayISO(),
+          biens: t.biens,
+          locataires_actifs: t.locatairesActifs,
+          loyers_encaisses_mois: arrondi(t.encaisse),
+          documents_emis_mois: t.documentsEmis,
+          loyers_regles: t.regles,
+          loyers_attendus: t.attendus,
+        };
+      });
+      window.QfMaJournee.envoyer(lignes);
+    } catch (e) {
+      console.warn('[Ma Journée] calcul impossible', e);
+    }
+  }
+
+  function afficherEtatMaJournee(etat) {
+    byId('mj-etat').textContent = etat.connecte ? 'connectée' + (etat.email ? ' (' + etat.email + ')' : '') : 'non connectée';
+    byId('mj-message').textContent = etat.message;
+    byId('mj-form').hidden = etat.connecte;
+    byId('mj-deconnexion').hidden = !etat.connecte;
+    // Rappel discret sur le tableau de bord, seulement s'il y a un problème.
+    const note = byId('mj-note');
+    const souci = !etat.connecte || /échec|indisponible/.test(etat.message);
+    note.hidden = !souci;
+    note.textContent = !souci ? '' : etat.connecte ? 'Synchro Ma Journée : ' + etat.message
+      : 'Synchro Ma Journée : non connectée (à activer dans « Ma SCI »).';
+  }
+
+  byId('mj-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = byId('mj-connexion');
+    byId('mj-message').textContent = 'Connexion...';
+    btn.disabled = true;
+    try {
+      await window.QfMaJournee.connecter(byId('mj-email').value.trim(), byId('mj-passe').value);
+      byId('mj-form').reset();
+      syncMaJournee();
+    } catch (err) {
+      byId('mj-message').textContent = err && err.status === 400
+        ? 'Connexion refusée : e-mail ou mot de passe incorrect.'
+        : 'Connexion impossible pour le moment. Vérifiez le réseau et réessayez.';
+    }
+    btn.disabled = false;
+  });
+  byId('mj-deconnexion').addEventListener('click', () => window.QfMaJournee.deconnecter());
 
   // ---------- Suivi mensuel des paiements ----------
   // Remplace l'ancienne liste "Derniers documents" : ce qui compte au
@@ -707,20 +789,20 @@
 
   // Premier mois reellement couvert par l'application : avant lui, aucune
   // quittance n'a ete emise ici, donc afficher un impaye n'aurait aucun sens.
-  function premierMoisSuivi() {
-    const periodes = data.documents.map((d) => d.periode).filter(Boolean).sort();
+  function premierMoisSuivi(source) {
+    const periodes = source.documents.map((d) => d.periode).filter(Boolean).sort();
     return periodes.length ? periodes[0] : null;
   }
 
   // Mois anterieur a l'entree du locataire, ou anterieur au premier document
   // enregistre dans l'application : rien a signaler.
-  function horsSuivi(loc, ym) {
+  function horsSuivi(loc, ym, source) {
     if (loc.dateEntree && ym < loc.dateEntree.slice(0, 7)) return true;
-    const debut = premierMoisSuivi();
+    const debut = premierMoisSuivi(source);
     return !!debut && ym < debut;
   }
 
-  function etatPaiement(loc, ym) {
+  function etatPaiement(loc, ym, source = data) {
     // Les quittances emises par d'anciennes versions n'ont pas toujours de
     // locataireId : on retombe alors sur le nom, sinon des paiements bien
     // reels apparaissaient comme impayes sur les mois passes.
@@ -742,11 +824,11 @@
       const ecart = (cy - dy) * 12 + (cm - dm);
       return ecart >= 0 && ecart < duree;
     };
-    const docs = data.documents.filter((d) => couvre(d)
+    const docs = source.documents.filter((d) => couvre(d)
       && (d.locataireId === loc.id || memeNom(d.locataireNom, loc.nom)));
     if (docs.some((d) => d.type === 'quittance')) return 'paye';
     if (docs.some((d) => d.type === 'recu-partiel')) return 'partiel';
-    if (horsSuivi(loc, ym)) return 'horssuivi';
+    if (horsSuivi(loc, ym, source)) return 'horssuivi';
     return loyerDu(loc, ym) ? 'impaye' : 'nondu';
   }
 
@@ -1944,6 +2026,7 @@
         Storage.save(full);
         localStorage.removeItem('qf_data_v1'); // filet de sécurité hérité de l'ancien compte
         FilesDb.resetPendingQueue();
+        if (window.QfMaJournee) window.QfMaJournee.deconnecter();
       }
       localStorage.setItem('qf_last_uid', user.uid);
 
@@ -8083,6 +8166,7 @@
 
   // ---------- Init ----------
   renderDashboard();
+  if (window.QfMaJournee) window.QfMaJournee.demarrer(afficherEtatMaJournee).then(syncMaJournee);
   renderGenererOptions();
 
   if ('serviceWorker' in navigator) {
